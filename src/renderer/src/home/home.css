@@ -44,22 +44,44 @@
 
 .home-content {
   width: 100%;
-  max-width: 1080px;
+  max-width: 1280px;
   display: flex;
   justify-content: center;
 }
 
-/* Griglia centratura e colonne: 2 colonne a 800 px, 3 colonne >= 1100 px */
+/* Griglia centratura e colonne: 2 colonne (640–1099 px, settimo centrato), 4 + 3 (>= 1100 px) */
 .home-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 16px;
   width: 100%;
 }
 
+.home-grid-item {
+  grid-column: span 2;
+  display: flex;
+  min-width: 0;
+}
+
+.home-grid-item:nth-child(7) {
+  grid-column: 2 / span 2;
+}
+
 @media (min-width: 1100px) {
   .home-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(8, 1fr);
+  }
+
+  .home-grid-item {
+    grid-column: span 2;
+  }
+
+  .home-grid-item:nth-child(5) {
+    grid-column: 2 / span 2;
+  }
+
+  .home-grid-item:nth-child(7) {
+    grid-column: span 2;
   }
 }
 
@@ -67,11 +89,12 @@
   .home-grid {
     grid-template-columns: 1fr;
   }
-}
 
-.home-grid-item {
-  display: flex;
-  min-width: 0;
+  .home-grid-item,
+  .home-grid-item:nth-child(5),
+  .home-grid-item:nth-child(7) {
+    grid-column: auto;
+  }
 }
 
 /* Riquadro capitolo comune: misura e proporzioni uniformi */

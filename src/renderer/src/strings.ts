@@ -18,9 +18,10 @@ export const shellStrings = {
       const ready = all.filter((x) => x.component !== null).length
       return `${ready}/${all.length}`
     }
-    return `Capitoli attivi: Teoria delle bande (${count('bands')}), Cristallografia (${count('crystallography')}), Reticolo reciproco e diffrazione (${count('reciprocal-diffraction')}), Fononi (${count('phonons')}) e Modelli di trasporto (${count('transport')}).`
+    return `Capitoli attivi: Teorema di Bloch (${count('bloch')}), Teoria delle bande (${count('bands')}), Cristallografia (${count('crystallography')}), Reticolo reciproco e diffrazione (${count('reciprocal-diffraction')}), Fononi (${count('phonons')}) e Modelli di trasporto (${count('transport')}).`
   },
   chapters: {
+    bloch: 'Teorema di Bloch',
     bands: 'Teoria delle bande',
     phonons: 'Fononi',
     transport: 'Modelli di trasporto',
@@ -28,6 +29,10 @@ export const shellStrings = {
     reciprocal: 'Reticolo reciproco e diffrazione'
   },
   sections: {
+    blochForm: 'La forma di Bloch',
+    blochRing: 'Anello di N atomi e k permessi',
+    blochMomentum: 'Quasi-impulso, k + G e velocità',
+    blochTest: 'È una funzione di Bloch?',
     emptyLattice: 'Reticolo vuoto e schemi di zona',
     kronigPenney: 'Kronig–Penney',
     nearlyFree: 'Elettroni quasi liberi',

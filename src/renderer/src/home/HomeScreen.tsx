@@ -2,13 +2,14 @@
  * Schermata iniziale dell'applicazione didattica di Fisica dello Stato Solido.
  *
  * Mostra in alto il nome dell'app e una riga di presentazione, e sotto
- * la griglia regolare e centrata dei 5 macro-capitoli del corso nell'ordine:
- * 1. Teoria delle bande (attivo)
- * 2. Cristallografia (attivo)
- * 3. Reticolo reciproco e diffrazione (attivo)
- * 4. Fononi (attivo)
- * 5. Semiconduttori (in arrivo)
- * 6. Modelli di trasporto (attivo)
+ * la griglia regolare e centrata dei 7 macro-capitoli del corso nell'ordine:
+ * 1. Teorema di Bloch (attivo)
+ * 2. Teoria delle bande (attivo)
+ * 3. Cristallografia (attivo)
+ * 4. Reticolo reciproco e diffrazione (attivo)
+ * 5. Fononi (attivo)
+ * 6. Semiconduttori (in arrivo)
+ * 7. Modelli di trasporto (attivo)
  */
 import type { JSX } from 'react'
 import { SECTIONS } from '../sections/registry'
@@ -24,6 +25,7 @@ import {
   getTransportPreviewCurves,
   getTransportRestingCurves
 } from './curves'
+import { getBlochPreview, getBlochResting } from './blochPreviews'
 import { getCrystallographyPreview, getCrystallographyResting } from './crystalPreviews'
 import { homeStrings } from './strings'
 import { UpcomingChapterCard } from './UpcomingChapterCard'
@@ -34,6 +36,11 @@ interface HomeScreenProps {
 }
 
 export function HomeScreen({ onSelectSection }: HomeScreenProps): JSX.Element {
+  const blochSections = SECTIONS.filter((s) => s.chapterId === 'bloch').map((s) => ({
+    id: s.id,
+    title: s.title,
+    available: s.component !== null
+  }))
   const bandsSections = SECTIONS.filter((s) => s.chapterId === 'bands').map((s) => ({
     id: s.id,
     title: s.title,
@@ -69,7 +76,20 @@ export function HomeScreen({ onSelectSection }: HomeScreenProps): JSX.Element {
 
       <main className="home-content">
         <div className="home-grid" role="list" aria-label="Macro-capitoli del corso">
-          {/* 1. Teoria delle bande (attivo) */}
+          {/* 1. Teorema di Bloch (attivo, incarico 30) */}
+          <div role="listitem" className="home-grid-item">
+            <ActiveChapterCard
+              title={shellStrings.chapters.bloch}
+              sectionsCount={homeStrings.sectionsCountFor(blochSections.length)}
+              sections={blochSections}
+              onSelect={onSelectSection}
+              getResting={getBlochResting}
+              getPreview={getBlochPreview}
+              accentQuantity="psi"
+            />
+          </div>
+
+          {/* 2. Teoria delle bande (attivo) */}
           <div role="listitem" className="home-grid-item">
             <ActiveChapterCard
               title={shellStrings.chapters.bands}

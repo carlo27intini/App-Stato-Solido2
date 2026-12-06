@@ -24,6 +24,7 @@ import { DrudeSection } from './transport-drude/DrudeSection'
 import { HallSection } from './transport-hall/HallSection'
 import { FermiGasSection } from './transport-fermi-gas/FermiGasSection'
 import { SommerfeldSection } from './transport-sommerfeld/SommerfeldSection'
+import { BLOCH_SECTIONS } from './bloch'
 import { CRYSTALLOGRAPHY_SECTIONS } from './crystallography'
 import { RECIPROCAL_SECTIONS } from './reciprocal'
 
@@ -49,12 +50,24 @@ export const SECTIONS: readonly SectionEntry[] = [
   { id: 'transport-hall', chapterId: 'transport', title: s.sections.transportHall, component: HallSection },
   { id: 'transport-fermi-gas', chapterId: 'transport', title: s.sections.transportFermiGas, component: FermiGasSection },
   { id: 'transport-sommerfeld', chapterId: 'transport', title: s.sections.transportSommerfeld, component: SommerfeldSection },
+  // Capitolo 4 (Teorema di Bloch, incarico 30): ciascun autore tocca solo sections/bloch.ts
+  ...BLOCH_SECTIONS,
   // Capitoli 2 e 3 (incarico 18): ciascun autore tocca solo il registro del suo capitolo
   ...CRYSTALLOGRAPHY_SECTIONS,
   ...RECIPROCAL_SECTIONS
 ]
 
 export const CHAPTERS: readonly NavChapter[] = [
+  {
+    id: 'bloch',
+    title: s.chapters.bloch,
+    accentQuantity: 'psi',
+    sections: SECTIONS.filter((x) => x.chapterId === 'bloch').map((x) => ({
+      id: x.id,
+      title: x.title,
+      available: x.component !== null
+    }))
+  },
   {
     id: 'bands',
     title: s.chapters.bands,
@@ -120,6 +133,13 @@ export interface ChapterEntry {
 }
 
 export const ALL_CHAPTERS: readonly ChapterEntry[] = [
+  {
+    id: 'bloch',
+    title: s.chapters.bloch,
+    status: 'active',
+    sectionsCount: SECTIONS.filter((x) => x.chapterId === 'bloch').length,
+    defaultSectionId: 'bloch-form'
+  },
   {
     id: 'bands',
     title: s.chapters.bands,

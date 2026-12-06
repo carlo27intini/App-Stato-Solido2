@@ -1,0 +1,57 @@
+/* Stili locali della sezione «La forma di Bloch»: solo token del tema, nessun esadecimale. */
+
+.bloch-form-scene {
+  display: grid;
+  grid-template-rows: minmax(0, 56fr) minmax(0, 44fr);
+  min-height: 0;
+  height: 100%;
+  grid-row: 1 / -1;
+}
+
+.stage:has(.bloch-form-scene) .scene {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+@media (max-height: 740px) {
+  .stage:has(.bloch-form-scene) .scene {
+    grid-template-rows: minmax(480px, 1fr);
+  }
+}
+
+.bloch-form-scene .view + .view {
+  border-top: 1px solid var(--line);
+}
+
+.bloch-real-canvas {
+  cursor: crosshair;
+}
+
+.bloch-stepper {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.bloch-stepper.is-active {
+  border-color: var(--q-E);
+  background: color-mix(in srgb, var(--q-E) 10%, transparent);
+}
+
+.bloch-stepper.is-active .stepper-label {
+  color: var(--q-E);
+}
+
+.bloch-translation-lit {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--q-k) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--q-k) 45%, transparent);
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bloch-stepper {
+    transition: none;
+  }
+}

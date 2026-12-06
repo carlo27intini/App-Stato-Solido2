@@ -18,7 +18,7 @@ Applicazione desktop locale per studenti universitari di fisica dello stato soli
 | Prima versione | Capitolo **Teoria delle bande** completo: 6 metodi + 3 strumenti trasversali |
 
 ## Struttura dell'app
-- **Schermata iniziale**: griglia regolare di cinque riquadri uguali, uno per capitolo; nessuna sezione elencata. «Teoria delle bande» è attivo: miniatura a bande disegnata dal codice che, con il cursore fermo sopra per 2 secondi, scorre i sei metodi con le bande vere ed elenca le sezioni; il clic porta alla prima sezione. Cristallografia, Reticolo reciproco e diffrazione, Fononi e Semiconduttori sono attenuati, con uno schizzo fermo e l'etichetta «in arrivo», non cliccabili (poi Fononi e Trasporto sono diventati attivi; Cristallografia e Reticolo reciproco lo diventano con l'incarico 18). Dentro una sezione, il nome dell'app nella barra laterale riporta alla schermata iniziale. Incarico: `incarichi/gemini-08-schermata-iniziale.md`.
+- **Schermata iniziale**: griglia regolare di riquadri uguali, uno per capitolo (dal 2026-12-06 sette, con «Teorema di Bloch» per primo; da 1100 px una riga di quattro e una di tre centrata, così la home non scorre a 1100×800); nessuna sezione elencata. «Teoria delle bande» è attivo: miniatura a bande disegnata dal codice che, con il cursore fermo sopra per 2 secondi, scorre i sei metodi con le bande vere ed elenca le sezioni; il clic porta alla prima sezione. Cristallografia, Reticolo reciproco e diffrazione, Fononi e Semiconduttori sono attenuati, con uno schizzo fermo e l'etichetta «in arrivo», non cliccabili (poi Fononi e Trasporto sono diventati attivi; Cristallografia e Reticolo reciproco lo diventano con l'incarico 18). Dentro una sezione, il nome dell'app nella barra laterale riporta alla schermata iniziale. Incarico: `incarichi/gemini-08-schermata-iniziale.md`.
 - **Schermata di sezione** (layout base, adattabile):
   - sinistra: barra capitoli/sezioni
   - centro: scena 2D/3D; sotto, i parametri (slider + menu preset materiali)
@@ -77,6 +77,18 @@ Fonte: stessa dispensa, §§12–14. Stesse decisioni del Capitolo 2; incarichi 
 
 Collegamenti con il Capitolo 1 da mostrare: zone di Brillouin e ripiegamento ↔ «Reticolo vuoto e schemi di zona»; 1ª zona del FCC con L–Γ–X–W–K–Γ ↔ «Bande dei materiali veri»; estinzione (200) del diamante ↔ V₄ˢ = 0 del pseudopotenziale.
 
+## Capitolo 4 — Teorema di Bloch
+Fonte: dispensa Parte 3, §«Il teorema di Bloch» (r. 524–766) e §«Periodicità nello spazio reciproco» (r. 769–811); esercizio E4 (r. 2449, soluzione r. 2484); domande R6–R10. Deciso dall'utente il 2026-12-06: capitolo a sé, riquadro **primo** nella schermata iniziale (nella dispensa Bloch apre la teoria delle bande), colore d'accento ψ; **autore Gemini in Antigravity**, incarichi `gemini-30…33` con le regole comuni `incarichi/gemini-bloch-regole-sezioni.md`. Potenziale d'esempio comune: coseno con V_G e V_2G risolto con l'equazione centrale (`physics/centralEquation1d.ts`); la scheda dice che il teorema vale per qualunque V periodico e che il potenziale serve solo ad avere una u_k vera.
+
+| Sezione (dispensa) | Cosa si vede | Parametri e strumenti | Formula viva |
+|---|---|---|---|
+| **La forma di Bloch** (r. 524–636, fig. `bloch`) | Spazio reale a fasce come la figura: V(x) e ioni, u_k uguale in ogni cella, Re ψ_k con l'onda cos kx tratteggiata, \|ψ\|²; un fasore e^{ikna} su ogni ione; bande E_n(k) per scegliere (n, k) | a, V_G, V_2G, k, n; «Trasla di a»; preset «Figura della dispensa» (k = 2π/8a), «Senza potenziale», «Bordo di zona», «Centro di zona» | ψ_k = e^{ikx}u_k, u_k(x+a) = u_k(x) ⇔ ψ(x+a) = e^{ika}ψ(x) |
+| **Anello di N atomi e k permessi** (r. 638–647, 707–766, fig. `anello`) | Anello con la fase su ogni atomo, giro completo C^N = 1; i N valori di k nella prima zona e una banda con N punti | N, s; «Fai il giro» | k = 2πs/Na, s = 0…N−1; Δk = 2π/L |
+| **Quasi-impulso, k + G e velocità** (r. 649–705, 769–811) | Lo stesso ψ con etichetta k + mG: cambiano e^{i(k+mG)x} e u_{k+mG}, non ψ; pesi \|c_G\|²; resto di p̂ψ; E_n(k) nello schema periodico con sonda della velocità | a, V_G, k, n, m; «p̂ψ» | ψ_k = e^{i(k+G)x}[e^{−iGx}u_k]; p̂ψ = ħkψ + e^{ikx}(ħ/i)u_k′; v = (1/ħ)dE/dk |
+| **È una funzione di Bloch?** (E4, R6) | ψ(x) e ψ(x+a) sovrapposte, rapporto ψ(x+a)/ψ(x) lungo x; esito con k ridotto e u_k su una cella | funzione candidata; passo a o 2a | ψ(x+a)/ψ(x) = e^{ika} costante |
+
+Collegamenti da mostrare (testo nella scheda): «Reticolo vuoto e schemi di zona» (k e k + G, ripiegamento), «Zone di Brillouin» (prima zona), «Elettroni quasi liberi» (stesso motore, ψ_c e ψ_s al bordo).
+
 ## Notazione (dalle dispense)
 | Grandezza | Simbolo |
 |---|---|
@@ -97,6 +109,7 @@ Collegamenti con il Capitolo 1 da mostrare: zone di Brillouin e ripiegamento ↔
 | k·p | u_{n0}; H′_k; P parametro di Kane; E_P = 2m₀P²/ħ²; Δ separazione spin–orbita; zero delle energie = cima della valenza |
 | Pseudopotenziale | V potenziale vero; V′ repulsivo; V_ps = V + V′; ψᶠ parte liscia; stati di core ψ_c; OPW χ_k con coefficienti β_c; fattori di forma V₃ˢ, V₈ˢ, V₁₁ˢ in Ry |
 | Grafene | a₁, a₂ (diretto), b₁, b₂ (reciproco), δ_i primi vicini, a_CC, v_F |
+| Bloch (Cap. 4) | ψ_k = e^{ikx}u_k, u_k parte periodica; T operatore di traslazione, c(**R**) = e^{i**k**·**R**}; N celle, s = 0…N−1, C fattore dell'anello; ħk quasi-impulso (mai «impulso»); n indice di banda |
 | Reticolo diretto (Cap. 2–3) | **a**₁, **a**₂, **a**₃; cella a, b, c, α, β, γ; 2D angolo φ; **R** = n₁**a**₁ + n₂**a**₂ + n₃**a**₃; Ω cella primitiva, V = mΩ convenzionale; coordinate frazionarie senza virgole (½½½); f frazione di impacchettamento |
 | Miller | [uvw], ⟨uvw⟩ direzioni; (hkl), {hkl} piani; d_hkl |
 | Reticolo reciproco | **b**₁, **b**₂, **b**₃ con **a**ᵢ·**b**ⱼ = 2πδᵢⱼ; **G** = ν₁**b**₁ + ν₂**b**₂ + ν₃**b**₃, **G**_hkl = h**b**₁ + k**b**₂ + l**b**₃ |
@@ -167,6 +180,8 @@ Eccezione già avvenuta: `mockup-quasi-libero.html` è stato scritto da Fable pr
 7. **Rifinitura e pacchetti** per i tre sistemi — da fare; la finestra Electron con le sezioni non è ancora stata provata.
 
 8. **Cristallografia e Reticolo reciproco** — avviati il 2026-12-02 (piano approvato dall'utente). Fase 0 fatta dalla regia: pull del capitolo Trasporto, dispensa in `materiale/struttura-cristallina/` con `riferimento-formule.md`, tabelle dei Capitoli 2 e 3. Fase 1 (incarico 18, fondamenta: `physics/lattice.ts`, `structures.ts`, `diffraction.ts`, `CrystalViewer3D`, `LatticeView2D`, `viz/plot.ts`, `GuidePanel`, registro e home); Fase 2 in due filoni paralleli (C1–C5 incarichi 19–23, R1–R5 incarichi 24–28). Cadenza dei revisori ridotta per la scadenza: `critico-grafico` e `studente` per sezione, tutti e quattro a fine capitolo. Non si toccano `tight-binding-2d`, `real-bands`, `pseudopotential`, `Surface3D` (incarichi 15 e 17 in sospeso), Fononi e Trasporto. Se il tempo stringe si taglia, in ordine: tubo a raggi X, galleria dei 14 reticoli, n(**r**) di Fourier, 1ª zona 3D, WS 3D, modalità Laue e polveri.
+
+9. **Teorema di Bloch** — deciso il 2026-12-06 (piano approvato dall'utente): capitolo nuovo di quattro sezioni, autore Gemini in Antigravity. Incarichi scritti dalla regia, da eseguire uno alla volta: 30 (fisica `physics/bloch.ts`, registro del capitolo, riquadro nella home, sezione «La forma di Bloch»), 31 (anello), 32 (quasi-impulso, k + G e velocità), 33 (test E4). Dopo ogni incarico la regia verifica (typecheck, test, build, browser) e lancia `critico-grafico` e `studente`; a fine capitolo tutti e quattro i revisori. Il 30 è stato consegnato il 2026-12-06 e verificato dalla regia. I revisori (`reviews/bloch/`) hanno trovato problemi gravi: la fase di ψ e la modulazione di u_k poco visibile, perché il preset era troppo debole. Ne nasce l'incarico 30b, di correzioni, da eseguire prima del 31; il preset «Figura della dispensa» diventa V_G = −3 eV, V_2G = −1,5 eV.
 
 Capitoli successivi (fuori dalla prima versione): Semiconduttori. Il capitolo Fononi è di un compagno di corso (`piano-fononi.md`), il capitolo Modelli di trasporto di un altro (`piano-trasporto.md`).
 
