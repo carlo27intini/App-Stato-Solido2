@@ -34,8 +34,14 @@ Drude: sopravvivenza e^{−t/τ}, v_d, transitorio 1 − e^{−t/τ}, σ, τ da 
 - **Parametri**: metallo, T.
 
 ### 4 — Trasporto di Sommerfeld (`sections/transport-sommerfeld/`, §3.5)
+- **Forma della superficie** (strumenti): sfera, ellissoide (massa efficace anisotropa m₂/m₁, assi ruotati di θ) o reticolo quadrato a legami forti (riempimento ν). Il tensore σ_αβ = (e²τ/4π³ħ)∮ v_α v_β/|v| dS_F (eq. 3.5.4) è calcolato in 2D sulla curva E(k) = E_F (`physics/fermiSurface.ts`, test: σ_ii = ne²τ/m_i per l'ellisse, simmetria σ(ν) = σ(2 − ν) per il reticolo) e confrontato con σ₀ = ne²τ/m alla stessa densità. Bussola con 𝓔, j = σ·𝓔 e σ longitudinale; cursore per la direzione di 𝓔.
 - **Viste**: (1) sfera di Fermi traslata di δk (ingrandita, dichiarato), mezzaluna svuotata e riempita, velocità sulla superficie; transitorio all'accensione. (2) Drude contro Sommerfeld in scala logaritmica: c_el, v², c_el v², ℓ, κ, L, con i rapporti 80, 180, 0,46.
 - **Parametri**: metallo, τ, 𝓔, T.
+
+## PDF delle derivazioni
+`src/renderer/public/dispense/derivazioni-trasporto.pdf`, compilato dal cap. 3 delle dispense (sorgenti in `materiale/trasporto/derivazioni/`, correzioni minime elencate qui sotto). Ogni scheda guida ha un link alla pagina giusta (`sections/transport-common/pdf.ts`, da aggiornare se il PDF cambia impaginazione). Il processo principale (`src/main/index.ts`) apre i PDF serviti dall'app in una finestra con il lettore PDF integrato; gli altri link esterni restano nel browser di sistema.
+
+Correzioni rispetto all'originale: rimossi due riferimenti a parti non incluse (capitolo sulle bande, esercizio sulla DOS 2D); ħ dδk/dt al posto di ħ δk/dt (§3.5.2); k_BT/E_F a 300 K «meno dell'1 %» invece di «circa l'1 %»; ℓ ≈ 3 nm è «una decina» di distanze interatomiche, non «poche».
 
 ## Verifica a chiusura
 `npm run typecheck`, `npm test`, `npm run build`; schermate a 1280×800 e 1100×800 di ogni sezione.

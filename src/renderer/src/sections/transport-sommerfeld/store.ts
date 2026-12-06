@@ -5,13 +5,25 @@ import { create } from 'zustand'
 import type { QuantityId } from '../../ui/theme'
 import type { QuantityPulse } from '../../viz/LiveFormula'
 import { DEFAULT_METAL_ID, metalById, roomTemperatureTauFs } from '../transport-common/metals'
-import { INITIAL_PARAMS, SOMMERFELD_PARAMS, type SommerfeldParamId, type SommerfeldParams } from './manifest'
+import {
+  GEOMETRY_PARAMS,
+  INITIAL_GEOMETRY,
+  INITIAL_PARAMS,
+  SOMMERFELD_PARAMS,
+  type FermiShapeId,
+  type GeometryParamId,
+  type GeometryParams,
+  type SommerfeldParamId,
+  type SommerfeldParams
+} from './manifest'
 
 export interface SommerfeldState {
   readonly params: SommerfeldParams
   readonly metalId: string
   readonly tauFromMetal: boolean
   readonly fieldOn: boolean
+  readonly shape: FermiShapeId
+  readonly geometry: GeometryParams
   readonly transition: 'follow' | 'glide'
   readonly highlight: QuantityId | null
   readonly pulse: QuantityPulse | null
@@ -19,6 +31,8 @@ export interface SommerfeldState {
   setParam(id: SommerfeldParamId, value: number): void
   selectMetal(id: string | null): void
   toggleField(): void
+  setShape(shape: FermiShapeId): void
+  setGeometry(id: GeometryParamId, value: number): void
   setHighlight(q: QuantityId | null): void
 }
 
@@ -29,6 +43,8 @@ export const useSommerfeldStore = create<SommerfeldState>()((set, get) => ({
   metalId: DEFAULT_METAL_ID,
   tauFromMetal: true,
   fieldOn: true,
+  shape: 'sphere',
+  geometry: INITIAL_GEOMETRY,
   transition: 'follow',
   highlight: null,
   pulse: null,
@@ -61,6 +77,20 @@ export const useSommerfeldStore = create<SommerfeldState>()((set, get) => ({
   toggleField() {
     const seq = (get().pulse?.seq ?? 0) + 1
     set({ fieldOn: !get().fieldOn, pulse: { quantities: ['Efield', 'k'], seq } })
+  },
+
+  setShape(shape) {
+    if (get().shape === shape) return
+    const seq = (get().pulse?.seq ?? 0) + 1
+    set({ shape, pulse: { quantities: ['k', 'v'], seq } })
+  },
+
+  setGeometry(id, value) {
+    const spec = GEOMETRY_PARAMS.find((p) => p.id === id)
+    if (!spec) return
+    const v = clamp(Math.round(value / spec.step) * spec.step, spec.min, spec.max)
+    const seq = (get().pulse?.seq ?? 0) + 1
+    set({ geometry: { ...get().geometry, [id]: Number(v.toFixed(4)) }, pulse: { quantities: [spec.quantity], seq } })
   },
 
   setHighlight(q) {

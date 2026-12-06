@@ -11,6 +11,7 @@ import type { QuantityId } from '../../ui/theme'
 import { LiveFormula } from '../../viz/LiveFormula'
 import { PlaybackControls } from '../../viz/PlaybackControls'
 import { METAL_OPTIONS, metalById } from '../transport-common/metals'
+import { derivationsHref, DERIVATIONS_PAGES } from '../transport-common/pdf'
 import { GuidePanel, hoverQuantity, Num, Sci } from '../transport-common/ui'
 import { DriftView } from './DriftView'
 import { ElectronGasView } from './ElectronGasView'
@@ -130,7 +131,7 @@ export function DrudeSection(): JSX.Element {
         </div>
         <DrudeValues model={model} fieldVm={shown.fieldVm} onHighlight={st.setHighlight} />
       </Panel>
-      <GuidePanel guide={s.guide} setHighlight={st.setHighlight} />
+      <GuidePanel guide={s.guide} setHighlight={st.setHighlight} links={[{ label: s.pdf.label, href: derivationsHref(DERIVATIONS_PAGES.drude) }]} />
     </>
   )
 

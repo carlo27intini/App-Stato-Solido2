@@ -9,12 +9,13 @@ import { RichText, Tex } from '../../ui/tex'
 import type { QuantityId } from '../../ui/theme'
 import { LiveFormula } from '../../viz/LiveFormula'
 import { METAL_OPTIONS, metalById } from '../transport-common/metals'
+import { derivationsHref, DERIVATIONS_PAGES } from '../transport-common/pdf'
 import { GuidePanel, hoverQuantity, Num, Sci } from '../transport-common/ui'
 import { CompareView } from './CompareView'
 import { FermiShiftView } from './FermiShiftView'
 import { MAIN_FORMULA, SECONDARY_FORMULAS } from './formulas'
-import { SOMMERFELD_PARAMS } from './manifest'
-import { buildSommerfeldModel, type SommerfeldModel } from './model'
+import { GEOMETRY_PARAMS, SHAPES, SOMMERFELD_PARAMS } from './manifest'
+import { buildFermiGeometry, buildSommerfeldModel, type FermiGeometry, type SommerfeldModel } from './model'
 import { useSommerfeldStore } from './store'
 import { strings as s } from './strings'
 import './sommerfeld.css'
@@ -24,11 +25,20 @@ export function SommerfeldSection(): JSX.Element {
   const shown = useTweened(st.params, st.transition === 'glide' ? GLIDE : FOLLOW)
   const metal = metalById(st.metalId)
   const model = useMemo(() => buildSommerfeldModel(shown, metal), [shown, metal])
+  const geometry = useMemo(() => buildFermiGeometry(st.shape, st.geometry), [st.shape, st.geometry])
 
   const tools = (
-    <ToolToggle pressed={st.fieldOn} onToggle={st.toggleField} quantity="Efield" title={s.tools.fieldTitle}>
-      {s.tools.fieldOn}
-    </ToolToggle>
+    <>
+      <ToolToggle pressed={st.fieldOn} onToggle={st.toggleField} quantity="Efield" title={s.tools.fieldTitle}>
+        {s.tools.fieldOn}
+      </ToolToggle>
+      <span className="tr-tool-sep" aria-hidden="true" />
+      {SHAPES.map((shape) => (
+        <ToolToggle key={shape} pressed={st.shape === shape} onToggle={() => st.setShape(shape)} quantity={shape === 'sphere' ? 'k' : shape === 'ellipse' ? 'mstar' : 'n'} title={s.shapeTitles[shape]}>
+          {s.shapes[shape]}
+        </ToolToggle>
+      ))}
+    </>
   )
 
   const sliderValues = st.transition === 'glide' ? shown : st.params
@@ -59,13 +69,30 @@ export function SommerfeldSection(): JSX.Element {
           onHighlight={st.setHighlight}
         />
       ))}
+      {GEOMETRY_PARAMS.filter((spec) => spec.shapes.length === 0 || spec.shapes.includes(st.shape)).map((spec) => (
+        <ParamSlider
+          key={spec.id}
+          quantity={spec.quantity}
+          symbol={spec.symbol}
+          label={s.params[spec.id]}
+          value={st.geometry[spec.id]}
+          min={spec.min}
+          max={spec.max}
+          step={spec.step}
+          unit={spec.unit}
+          digits={spec.digits}
+          active={st.highlight === spec.quantity}
+          onChange={(v) => st.setGeometry(spec.id, v)}
+          onHighlight={st.setHighlight}
+        />
+      ))}
     </div>
   )
 
   const scene = (
     <>
       <SceneView tag={s.sphereScene.tag} hint={<RichText text={s.sphereScene.hint} />}>
-        <FermiShiftView model={model} fieldOn={st.fieldOn} highlight={st.highlight} />
+        <FermiShiftView model={model} geometry={geometry} fieldOn={st.fieldOn} highlight={st.highlight} />
       </SceneView>
       <SceneView tag={s.compareScene.tag} hint={s.compareScene.hint}>
         <CompareView model={model} highlight={st.highlight} />
@@ -82,9 +109,16 @@ export function SommerfeldSection(): JSX.Element {
             <LiveFormula key={tex} tex={tex} display={false} highlight={st.highlight} onHighlight={st.setHighlight} pulse={st.pulse} />
           ))}
         </div>
-        <SommerfeldValues model={model} temperatureK={shown.temperatureK} onHighlight={st.setHighlight} />
+        <SommerfeldValues model={model} geometry={geometry} temperatureK={shown.temperatureK} onHighlight={st.setHighlight} />
       </Panel>
-      <GuidePanel guide={s.guide} setHighlight={st.setHighlight} />
+      <GuidePanel
+        guide={s.guide}
+        setHighlight={st.setHighlight}
+        links={[
+          { label: s.pdf.label, href: derivationsHref(DERIVATIONS_PAGES.sommerfeld) },
+          { label: s.pdf.tensorLabel, href: derivationsHref(DERIVATIONS_PAGES.tensor) }
+        ]}
+      />
     </>
   )
 
@@ -95,10 +129,12 @@ export function SommerfeldSection(): JSX.Element {
 
 function SommerfeldValues({
   model,
+  geometry,
   temperatureK,
   onHighlight
 }: {
   model: SommerfeldModel
+  geometry: FermiGeometry
   temperatureK: number
   onHighlight: (q: QuantityId | null) => void
 }): JSX.Element {
@@ -161,6 +197,24 @@ function SommerfeldValues({
           {' · 10⁻⁸ WΩK⁻²'}
         </span>
         <span className="sub">{' · Drude 1,11'}</span>
+      </dd>
+
+      <dt>{v.tensor}</dt>
+      <dd>
+        <span className="nowrap">
+          <Tex tex="\htmlData{q=sigma}{\sigma}_{xx},\ \htmlData{q=sigma}{\sigma}_{xy},\ \htmlData{q=sigma}{\sigma}_{yy}" /> ={' '}
+          <Num value={geometry.contour.sigma[0]} digits={2} width={4} />, <Num value={geometry.contour.sigma[1]} digits={2} width={5} />,{' '}
+          <Num value={geometry.contour.sigma[2]} digits={2} width={4} />
+        </span>
+      </dd>
+
+      <dt>{v.direction}</dt>
+      <dd>
+        <span className="nowrap">
+          {'∠(j, 𝓔) = '}
+          <Num value={(geometry.currentAngle * 180) / Math.PI} digits={0} width={4} />
+          {'°'}
+        </span>
       </dd>
 
       <dt>{v.budget}</dt>

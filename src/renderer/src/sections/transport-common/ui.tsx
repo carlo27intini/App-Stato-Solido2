@@ -61,6 +61,11 @@ export interface GuideBlock {
   readonly paragraphs: readonly string[]
 }
 
+export interface GuideLink {
+  readonly label: string
+  readonly href: string
+}
+
 export interface GuideStrings {
   readonly title: string
   readonly blocks: readonly GuideBlock[]
@@ -72,10 +77,13 @@ export interface GuideStrings {
 /** Scheda guida in quattro parti (L’idea, parametri, cosa provare, dettagli formali richiudibili). */
 export function GuidePanel({
   guide,
-  setHighlight
+  setHighlight,
+  links = []
 }: {
   guide: GuideStrings
   setHighlight: (q: QuantityId | null) => void
+  /** Link al PDF delle derivazioni (si aprono in una finestra a parte). */
+  links?: readonly GuideLink[]
 }): JSX.Element {
   return (
     <Panel title={guide.title} className="theory">
@@ -89,6 +97,17 @@ export function GuidePanel({
             <GuideBlockView key={block.heading} block={block} />
           ))}
         </details>
+        {links.length > 0 && (
+          <ul className="tr-pdf-links">
+            {links.map((l) => (
+              <li key={l.href}>
+                <a href={l.href} target="_blank" rel="noopener noreferrer">
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
         {guide.foot && (
           <p className="foot">
             <RichText text={guide.foot} />

@@ -84,6 +84,11 @@ export const strings = {
     gamma: 'Coefficiente γ'
   },
 
+  pdf: {
+    label: 'Gas di Fermi a T = 0 nelle dispense (PDF, §3.3)',
+    labelT: 'Fermi–Dirac e sviluppo di Sommerfeld (PDF, §3.4)'
+  },
+
   guide: {
     title: 'Guida alla sezione',
     blocks: [

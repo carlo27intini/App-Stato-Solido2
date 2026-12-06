@@ -24,18 +24,47 @@ function createWindow(): void {
 
   win.once('ready-to-show', () => win.show())
 
-  // I link esterni si aprono nel browser di sistema, mai dentro l'app.
+  const devUrl = process.env['ELECTRON_RENDERER_URL']
+
+  // I PDF dell'app (es. le derivazioni del capitolo trasporto, in renderer/public/dispense/)
+  // si aprono in una finestra a parte con il lettore PDF integrato; i link esterni nel
+  // browser di sistema, mai dentro l'app.
   win.webContents.setWindowOpenHandler(({ url }) => {
+    if (isAppPdf(url, devUrl)) {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          width: 900,
+          height: 1000,
+          title: 'Stato Solido — dispense',
+          backgroundColor: WINDOW_BACKGROUND,
+          autoHideMenuBar: true,
+          webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, plugins: true }
+        }
+      }
+    }
     if (url.startsWith('https:') || url.startsWith('http:')) void shell.openExternal(url)
     return { action: 'deny' }
   })
 
-  const devUrl = process.env['ELECTRON_RENDERER_URL']
   if (!app.isPackaged && devUrl) {
     void win.loadURL(devUrl)
   } else {
     void win.loadFile(join(__dirname, '../renderer/index.html'))
   }
+}
+
+/** Vero per un PDF servito dall'app stessa: file locale o, in sviluppo, dal server di Vite. */
+function isAppPdf(url: string, devUrl: string | undefined): boolean {
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch {
+    return false
+  }
+  if (!parsed.pathname.toLowerCase().endsWith('.pdf')) return false
+  if (parsed.protocol === 'file:') return true
+  return devUrl !== undefined && url.startsWith(devUrl)
 }
 
 void app.whenReady().then(() => {

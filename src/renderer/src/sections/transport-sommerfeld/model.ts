@@ -19,7 +19,15 @@ import {
   thermalSpeed,
   type TransportMetal
 } from '../../physics/transport'
-import { SCENE, type SommerfeldParams } from './manifest'
+import {
+  currentFieldAngle,
+  currentForField,
+  fermiContour,
+  setupFermiSurface,
+  type FermiContour,
+  type FermiSurfaceSetup
+} from '../../physics/fermiSurface'
+import { SCENE, type FermiShapeId, type GeometryParams, type SommerfeldParams } from './manifest'
 
 export interface ComparisonRow {
   readonly id: 'c' | 'v2' | 'cv2' | 'ell' | 'kappa' | 'L'
@@ -87,5 +95,42 @@ export function buildSommerfeldModel(p: SommerfeldParams, metal: TransportMetal)
       { id: 'kappa', drude: kappaD, sommerfeld: kappaS },
       { id: 'L', drude: LORENZ_DRUDE, sommerfeld: LORENZ_SOMMERFELD }
     ]
+  }
+}
+
+// ─── Superficie di Fermi di forma generica (§3.5.2, «La conducibilità come tensore») ───
+
+export interface FermiGeometry {
+  readonly shape: FermiShapeId
+  readonly setup: FermiSurfaceSetup
+  readonly contour: FermiContour
+  /** Direzione del campo 𝓔 e della traslazione δk (opposta per gli elettroni), in radianti. */
+  readonly fieldAngle: number
+  readonly shiftAngle: number
+  /** Raggio del cerchio con la stessa area occupata (unità k₀): scala di δk in scena. */
+  readonly kEquivalent: number
+  /** Semilato della finestra disegnata (unità k₀). */
+  readonly window: number
+  /** j per |𝓔| unitario, in unità σ₀; angolo fra j e 𝓔. */
+  readonly current: readonly [number, number]
+  readonly currentAngle: number
+}
+
+export function buildFermiGeometry(shape: FermiShapeId, g: GeometryParams): FermiGeometry {
+  const setup = setupFermiSurface(shape, g.anisotropy, (g.axisAngleDeg * Math.PI) / 180, g.filling)
+  const contour = fermiContour(setup)
+  const fieldAngle = (g.fieldAngleDeg * Math.PI) / 180
+  const kEquivalent = Math.sqrt(setup.occupiedArea / Math.PI)
+  const window = shape === 'lattice' ? Math.PI : shape === 'ellipse' ? setup.dispersion.range : 1.45
+  return {
+    shape,
+    setup,
+    contour,
+    fieldAngle,
+    shiftAngle: fieldAngle + Math.PI,
+    kEquivalent: shape === 'lattice' ? Math.min(kEquivalent, Math.PI * 0.8) : kEquivalent,
+    window,
+    current: currentForField(contour.sigma, fieldAngle),
+    currentAngle: currentFieldAngle(contour.sigma, fieldAngle)
   }
 }

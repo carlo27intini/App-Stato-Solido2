@@ -91,6 +91,10 @@ export const strings = {
     ratio: 'Deriva / termico'
   },
 
+  pdf: {
+    label: 'Le derivazioni nelle dispense (PDF, §3.2)'
+  },
+
   guide: {
     title: 'Guida alla sezione',
     blocks: [

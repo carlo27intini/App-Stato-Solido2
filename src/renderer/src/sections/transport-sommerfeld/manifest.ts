@@ -25,6 +25,37 @@ export const SOMMERFELD_PARAMS: readonly SommerfeldParamSpec[] = [
 
 export const INITIAL_PARAMS: SommerfeldParams = { tauFs: 25, fieldVm: 1, temperatureK: 300 }
 
+/** Forma della superficie di Fermi (sezione 2D): sfera, massa efficace anisotropa, reticolo quadrato. */
+export type FermiShapeId = 'sphere' | 'ellipse' | 'lattice'
+
+export type GeometryParamId = 'fieldAngleDeg' | 'anisotropy' | 'axisAngleDeg' | 'filling'
+export type GeometryParams = Readonly<Record<GeometryParamId, number>>
+
+export interface GeometryParamSpec {
+  readonly id: GeometryParamId
+  readonly symbol: string
+  readonly quantity: QuantityId
+  readonly unit: string
+  readonly min: number
+  readonly max: number
+  readonly step: number
+  readonly digits: number
+  /** Forme per cui il cursore ha senso (vuoto = tutte). */
+  readonly shapes: readonly FermiShapeId[]
+}
+
+export const GEOMETRY_PARAMS: readonly GeometryParamSpec[] = [
+  { id: 'fieldAngleDeg', symbol: '\\varphi_{\\mathcal{E}}', quantity: 'Efield', unit: '°', min: 0, max: 360, step: 5, digits: 0, shapes: [] },
+  { id: 'anisotropy', symbol: 'm_2/m_1', quantity: 'mstar', unit: '', min: 0.25, max: 4, step: 0.05, digits: 2, shapes: ['ellipse'] },
+  { id: 'axisAngleDeg', symbol: '\\theta', quantity: 'mstar', unit: '°', min: 0, max: 180, step: 5, digits: 0, shapes: ['ellipse'] },
+  { id: 'filling', symbol: '\\nu', quantity: 'n', unit: 'e⁻/sito', min: 0.05, max: 1.95, step: 0.05, digits: 2, shapes: ['lattice'] }
+]
+
+/** 𝓔 verso −x (come nella fig. 3.4 della dispensa): la sfera trasla verso +x. */
+export const INITIAL_GEOMETRY: GeometryParams = { fieldAngleDeg: 180, anisotropy: 3, axisAngleDeg: 30, filling: 0.8 }
+
+export const SHAPES: readonly FermiShapeId[] = ['sphere', 'ellipse', 'lattice']
+
 export const SCENE = {
   /** Ingrandimento di δk nella scena (dichiarato a schermo). */
   shiftMagnification: 3e7,

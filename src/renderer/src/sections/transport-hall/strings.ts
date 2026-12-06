@@ -70,6 +70,10 @@ export const strings = {
     noMeasure: 'nessuna misura in Tab. 3.1'
   },
 
+  pdf: {
+    label: 'Le derivazioni nelle dispense (PDF, §3.2.4)'
+  },
+
   guide: {
     title: 'Guida alla sezione',
     blocks: [

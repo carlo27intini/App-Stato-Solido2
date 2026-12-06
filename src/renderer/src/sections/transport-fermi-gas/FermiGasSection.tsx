@@ -9,6 +9,7 @@ import { RichText, Tex } from '../../ui/tex'
 import type { QuantityId } from '../../ui/theme'
 import { LiveFormula } from '../../viz/LiveFormula'
 import { METAL_OPTIONS, metalById } from '../transport-common/metals'
+import { derivationsHref, DERIVATIONS_PAGES } from '../transport-common/pdf'
 import { GuidePanel, hoverQuantity, Num } from '../transport-common/ui'
 import { DistributionView } from './DistributionView'
 import { MAIN_FORMULA, SECONDARY_FORMULAS } from './formulas'
@@ -98,7 +99,14 @@ export function FermiGasSection(): JSX.Element {
         </div>
         <FermiValues model={model} onHighlight={st.setHighlight} />
       </Panel>
-      <GuidePanel guide={s.guide} setHighlight={st.setHighlight} />
+      <GuidePanel
+        guide={s.guide}
+        setHighlight={st.setHighlight}
+        links={[
+          { label: s.pdf.label, href: derivationsHref(DERIVATIONS_PAGES.fermiGas) },
+          { label: s.pdf.labelT, href: derivationsHref(DERIVATIONS_PAGES.fermiGasT) }
+        ]}
+      />
     </>
   )
 

@@ -129,3 +129,43 @@
 .values .tr-dim {
   color: var(--dim);
 }
+
+.tr-pdf-links {
+  list-style: none;
+  margin: 10px 0 4px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tr-pdf-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-soft);
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 10px;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.tr-pdf-links a::after {
+  content: '↗';
+  color: var(--dim);
+}
+
+.tr-pdf-links a:hover,
+.tr-pdf-links a:focus-visible {
+  color: var(--text);
+  border-color: var(--dim);
+}
+
+.tr-tool-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+  margin: 0 4px;
+}

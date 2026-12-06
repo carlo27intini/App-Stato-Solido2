@@ -12,20 +12,36 @@ export const strings = {
 
   tools: {
     fieldOn: 'Campo acceso',
-    fieldTitle: 'Accendi o spegni 𝓔: la sfera si sposta (o torna indietro) in un tempo ~τ'
+    fieldTitle: 'Accendi o spegni 𝓔: la superficie si sposta (o torna indietro) in un tempo ~τ',
+    shapeLabel: 'Forma della superficie di Fermi'
+  },
+
+  shapes: {
+    sphere: 'Sfera',
+    ellipse: 'Ellissoide',
+    lattice: 'Reticolo quadrato'
+  },
+  shapeTitles: {
+    sphere: 'Elettroni liberi: E = ħ²k²/2m, la sfera della dispensa',
+    ellipse: 'Massa efficace anisotropa: E = ħ²k₁²/2m₁ + ħ²k₂²/2m₂, assi ruotati di θ',
+    lattice: 'Legami forti su reticolo quadrato: E = 2t(2 − cos k_x a − cos k_y a), ν elettroni per sito'
   },
 
   params: {
     tauFs: 'Tempo di rilassamento τ',
     fieldVm: 'Campo elettrico 𝓔',
-    temperatureK: 'Temperatura T'
+    temperatureK: 'Temperatura T',
+    fieldAngleDeg: 'Direzione di 𝓔',
+    anisotropy: 'Anisotropia delle masse',
+    axisAngleDeg: 'Rotazione degli assi',
+    filling: 'Riempimento della banda'
   },
 
   presets: { label: 'Metallo', free: 'τ libero', note: 'τ = m/(ne²ρ) a temperatura ambiente' },
 
   sphereScene: {
-    tag: 'Sfera di Fermi traslata dal campo (sezione k_z = 0)',
-    hint: '$\\delta k$ ingrandito $3\\cdot 10^7$ volte',
+    tag: 'Superficie di Fermi traslata dal campo (sezione 2D)',
+    hint: '$\\delta k$ ingrandito $3\\cdot 10^7$ volte; le velocità sono perpendicolari alla superficie',
     aria: 'Sfera di Fermi a riposo e traslata di delta k: mezzaluna di stati svuotati in coda e riempiti in testa',
     rest: 'a riposo',
     shifted: 'con 𝓔',
@@ -33,7 +49,10 @@ export const strings = {
     tail: 'stati svuotati',
     carriers: 'qui vive la corrente: pochi elettroni a v ≈ v_F',
     clamped: 'δk fuori scala: troncato',
-    off: 'campo spento'
+    off: 'campo spento',
+    angle: 'angolo fra j e 𝓔:',
+    unitsFree: 'k in unità di k_F della sfera con la stessa n',
+    unitsLattice: 'zona di Brillouin −π/a … π/a'
   },
 
   compareScene: {
@@ -67,7 +86,14 @@ export const strings = {
     path: 'Cammino libero',
     kappa: 'Conducibilità termica',
     lorenz: 'Numero di Lorenz',
-    budget: 'Errori di Drude'
+    budget: 'Errori di Drude',
+    tensor: 'Tensore σ/σ₀',
+    direction: 'Direzione di j'
+  },
+
+  pdf: {
+    label: 'Le derivazioni nelle dispense (PDF, §3.5)',
+    tensorLabel: 'Il tensore di conducibilità (PDF, §3.5.2)'
   },
 
   guide: {
@@ -113,12 +139,19 @@ export const strings = {
         ]
       },
       {
+        heading: 'Superfici di Fermi di forma qualsiasi',
+        paragraphs: [
+          'Con «Ellissoide» o «Reticolo quadrato» la superficie non è più una sfera e la conducibilità diventa un tensore, $\\sigma_{\\alpha\\beta} = \\tfrac{e^2\\tau}{4\\pi^3\\hbar}\\oint_{S_F} v_\\alpha v_\\beta/|\\mathbf v|\\,\\mathrm{d}S_F$ (eq. 3.5.4). La sezione lo calcola numericamente sulla curva $E(\\mathbf k) = E_F$, in 2D, e lo confronta con $\\sigma_0 = ne^2\\tau/m$ alla stessa densità. Le velocità $\\mathbf v = \\hbar^{-1}\\nabla_{\\mathbf k}E$ sono perpendicolari alla superficie, non parallele a $\\mathbf k$: per questo $\\mathbf j$ può non essere parallela a $\\mathcal{E}$.',
+          'Con l’ellissoide gli assi principali danno $\\sigma_{ii} = ne^2\\tau/m_i$: la corrente preferisce la direzione leggera. Con il reticolo quadrato $\\sigma$ resta isotropo per simmetria, ma al crescere di $\\nu$ conduce sempre meno di $ne^2\\tau/m$, fino ad annullarsi a banda piena; e $\\sigma(\\nu) = \\sigma(2-\\nu)$, primo indizio delle lacune. Queste forme nascono dal potenziale periodico, quindi vanno oltre il gas libero del cap. 3: le trovi nella sezione «Legami forti in 2D».'
+        ]
+      },
+      {
         heading: 'Dove smette di funzionare',
         paragraphs: [
           'Attorno a $10$ K, nei campioni puri, $L$ misurato cala fino a dieci volte: lo scattering da fononi cambia di $\\sim k_BT$ l’energia (dissipa il calore) ma poco la direzione (dissipa poco la corrente), quindi $\\tau_{\\mathrm{el}} \\neq \\tau_{\\mathrm{th}}$. Restano inoltre senza risposta il segno positivo di $R_H$, gli isolanti e le masse termiche $m^* \\neq m$: servirà il potenziale periodico.'
         ]
       }
     ],
-    foot: 'Fonte: dispense Riva, cap. 3, §3.5 (e §3.2.3 per i valori misurati di L). La scena è una sezione 2D della sfera 3D, con $\\delta k$ ingrandito $3\\cdot 10^7$ volte.'
+    foot: 'Fonte: dispense Riva, cap. 3, §3.5 (e §3.2.3 per i valori misurati di L). La scena è una sezione 2D, con $\\delta k$ ingrandito $3\\cdot 10^7$ volte; per l’ellissoide e il reticolo il tensore è calcolato in 2D alla stessa densità della sfera.'
   } satisfies GuideStrings
 } as const

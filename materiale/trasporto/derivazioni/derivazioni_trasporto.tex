@@ -1,0 +1,136 @@
+% !TEX program = pdflatex
+% Derivazioni del capitolo «Modelli di trasporto» dell'app Stato Solido.
+% Testo: cap. 3 delle dispense di Fisica dello stato solido di Carlo Alberto Riva
+% (preambolo delle dispense; font Palatino con mathpazo).
+\documentclass[11pt,oneside,openany,numbers=noenddot,captions=tableheading]{scrbook}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{babel}
+\babelprovide[import,main,hyphenrules=italian]{italian}
+\usepackage[expansion=false]{microtype}
+
+\usepackage{amsmath}
+\usepackage{mathtools}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage[sc]{mathpazo}
+\linespread{1.05}
+\usepackage[scaled=0.9]{helvet}
+\DeclareMathAlphabet{\mathcal}{OMS}{zplm}{m}{n}
+\SetMathAlphabet{\mathcal}{bold}{OMS}{zplm}{b}{n}
+\usepackage{bm}
+\usepackage{physics}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,}}
+\AtBeginDocument{\RenewCommandCopy\qty\SI}
+\usepackage{pifont}
+\numberwithin{equation}{section}
+
+\usepackage{geometry}
+\geometry{a4paper, top=20mm, bottom=20mm, inner=15mm, outer=15mm, headsep=10mm, footskip=8mm, bindingoffset=6mm}
+\setlength{\footnotesep}{4pt}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\setlength{\emergencystretch}{3em}
+
+\usepackage[table]{xcolor}
+\definecolor{formalblue}{RGB}{0, 51, 102}
+\definecolor{formalbackground}{gray}{0.95}
+\definecolor{physicsblue}{RGB}{24, 76, 120}
+\definecolor{physicsbrown}{RGB}{124, 76, 12}
+\definecolor{physicsgray}{RGB}{245, 247, 250}
+\definecolor{solutiongray}{RGB}{100, 110, 120}
+\definecolor{keygold}{RGB}{153, 102, 0}
+\definecolor{keybackground}{RGB}{253, 251, 245}
+\definecolor{mathpurple}{RGB}{88, 44, 122}
+\definecolor{mathbackground}{RGB}{248, 246, 251}
+
+\usepackage{thmtools}
+\declaretheoremstyle[headfont=\sffamily\bfseries, notefont=\sffamily\bfseries\upshape, bodyfont=\itshape, headpunct={.}, postheadspace=0.5em, spaceabove=12pt, spacebelow=12pt]{stileteorema}
+\declaretheorem[style=stileteorema, name=Teorema,     parent=chapter]{teorema}
+\declaretheorem[style=stileteorema, name=Definizione, parent=chapter]{definizione}
+\declaretheorem[style=stileteorema, name=Proprietà,   parent=chapter]{proprieta}
+\declaretheorem[style=stileteorema, name=Lemma,       parent=chapter]{lemma}
+\renewcommand{\qedsymbol}{\ensuremath{\blacksquare}}
+\renewcommand{\proofname}{\textbf{\sffamily Dimostrazione}}
+
+\newcommand{\avg}[1]{\left\langle #1 \right\rangle}
+\renewcommand{\Im}{\operatorname{Im}}
+\renewcommand{\Re}{\operatorname{Re}}
+
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{adjustbox}
+\usetikzlibrary{arrows.meta, calc, positioning, decorations.markings, angles, quotes}
+\pgfplotsset{compat=1.18}
+\captionsetup{font=small, labelfont=bf, format=hang, width=0.9\textwidth, labelsep=colon}
+
+\setkomafont{chapter}{\Huge\bfseries}
+\setkomafont{section}{\Large\bfseries}
+\setkomafont{subsection}{\large\bfseries}
+\setkomafont{pageheadfoot}{\normalfont\small\sffamily\color{gray}}
+\setkomafont{pagenumber}{\normalfont\bfseries\sffamily\color{black}}
+\usepackage[automark, headsepline, footsepline]{scrlayer-scrpage}
+\KOMAoptions{headsepline=0.4pt, footsepline=0.4pt}
+\clearpairofpagestyles
+\lehead{\leftmark}
+\rohead{\rightmark}
+\lefoot*{\pagemark}
+\rofoot*{\pagemark}
+
+\usepackage[most]{tcolorbox}
+\newtcolorbox{approfondimento}[2][]{enhanced, breakable, colback=formalbackground, colframe=formalblue, boxrule=2pt, coltitle=formalblue, fonttitle=\bfseries\sffamily\large, title={Approfondimento. #2}, arc=2.5mm, detach title, before upper={\tcbtitle\par\vspace{0.3em}}, left=1em, right=1em, top=1em, bottom=1em, parbox=false, overlay unbroken and last={\node[anchor=south east, outer sep=2pt, color=formalblue!40] at (frame.south east) {\tiny$\blacksquare$};}, #1}
+\newtcolorbox{concettochiave}[2][]{enhanced, breakable, colback=keybackground, colframe=keygold, boxrule=2pt, coltitle=keygold, fonttitle=\bfseries\sffamily\large, title={Concetto chiave. #2}, arc=2.5mm, detach title, before upper={\tcbtitle\par\vspace{0.4em}}, left=1em, right=1em, top=0.8em, bottom=0.8em, parbox=false, overlay unbroken and last={\node[anchor=south east, outer sep=2pt, color=keygold!40] at (frame.south east) {\tiny$\blacksquare$};}, #1}
+\newtcolorbox{pillola}[2][]{enhanced, breakable, colback=mathbackground, colframe=mathpurple, boxrule=2pt, coltitle=mathpurple, fonttitle=\bfseries\sffamily\large, title={Pillole di matematica. #2}, arc=2.5mm, detach title, before upper={\tcbtitle\par\vspace{0.3em}}, left=1em, right=1em, top=1em, bottom=1em, parbox=false, overlay unbroken and last={\node[anchor=south east, outer sep=2pt, color=mathpurple!40] at (frame.south east) {\tiny$\blacksquare$};}, #1}
+\definecolor{osservazioneback}{RGB}{232, 248, 240}
+\definecolor{osservazionebordo}{RGB}{46, 125, 90}
+\newtcolorbox{osservazione}[2][]{enhanced, breakable, colback=osservazioneback, colframe=osservazionebordo, boxrule=2pt, coltitle=osservazionebordo, fonttitle=\bfseries\sffamily\large, title={Nota bene. #2}, arc=2.5mm, detach title, before upper={\tcbtitle\par\vspace{0.3em}}, left=1em, right=1em, top=1em, bottom=1em, parbox=false, overlay unbroken and last={\node[anchor=south east, outer sep=2pt, color=osservazionebordo!40] at (frame.south east) {\tiny$\blacksquare$};}, #1}
+
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=formalblue, pdftitle={Modelli di trasporto: derivazioni}, pdfauthor={Carlo Alberto Riva}}
+\renewcommand{\contentsname}{Indice}
+\renewcommand{\tablename}{Tabella}
+
+\tikzset{atomo/.style={circle, fill=physicsblue, inner sep=1.6pt}, atomoB/.style={circle, fill=keygold, inner sep=1.6pt}, puntoR/.style={circle, fill=black, inner sep=1.1pt}}
+
+\usepackage{eso-pic}
+\renewcommand{\maketitle}{
+\begin{titlepage}
+\thispagestyle{empty}
+\AddToShipoutPictureBG*{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[physicsblue] (current page.north west) rectangle ([xshift=6cm]current page.south west);
+    \fill[keygold] ([xshift=6cm]current page.north west) rectangle ([xshift=6.05cm]current page.south west);
+    \node[rotate=90, anchor=south, white, font=\sffamily\bfseries\Large] at ([xshift=3cm,yshift=5cm]current page.south west) {Appunti di FSS};
+  \end{tikzpicture}}
+\begin{tikzpicture}[remember picture, overlay]
+  \node[anchor=north west, align=left, text width=8.5cm] at ([xshift=8cm,yshift=-9cm]current page.north west) {
+    {\sffamily\color{physicsblue}\large Politecnico di Torino}\\[0.3em]
+    {\color{keygold}\rule{4cm}{1.5pt}}\\[1.5em]
+    {\sffamily\bfseries\huge\color{formalblue} Modelli di trasporto:\\ le derivazioni}\\[0.6em]
+    {\sffamily\large\color{solutiongray} Drude, gas di Fermi, Sommerfeld}\\[1.2em]
+    {\sffamily\normalsize\color{solutiongray} Capitolo 3 degli appunti di Fisica dello stato solido, corso del Prof.\ Enzo Mario Di Fabrizio. Materiale di approfondimento per l'app \emph{Stato Solido}.}
+  };
+  \node[anchor=south west, align=left, text width=8.5cm] at ([xshift=8cm,yshift=14cm]current page.south west) {
+    {\sffamily\large Carlo Alberto Riva}\\[0.2em]
+    {\sffamily\normalsize\color{solutiongray} Ingegneria Fisica --- A.A. 2026/27}
+  };
+\end{tikzpicture}
+\end{titlepage}}
+
+\begin{document}
+\frontmatter
+\maketitle
+\tableofcontents
+\mainmatter
+\setcounter{chapter}{2}
+\input{cap_3}
+\end{document}

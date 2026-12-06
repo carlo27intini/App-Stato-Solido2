@@ -1,0 +1,1070 @@
+\chapter{Il gas di elettroni liberi}
+
+Nei capitoli precedenti abbiamo studiato \emph{dove si trovano} gli atomi di un solido. Ora ci chiediamo \emph{cosa fanno gli elettroni} nel solido. Una proprietà colpisce subito: un metallo ideale (approssimativamente costruito come un reticolo cristallino) conduce bene sia la corrente elettrica sia il calore, e lo fa con una regolarità sorprendente, dato che il rapporto fra le due conducibilità, diviso per la temperatura, è lo stesso per quasi tutti i metalli. Questo suggerisce che i due fenomeni abbiano lo stesso responsabile: elettroni che si muovono liberamente attraverso il cristallo.
+
+Il capitolo ricostruisce la storia di questa idea. Partiremo dal modello classico di Drude (1900), che spiega la legge di Ohm e la legge di Wiedemann--Franz con pochissime ipotesi, ma riesce nel secondo caso per una coincidenza fortunata, e fallisce sul calore specifico e sul coefficiente di Hall. Poi sostituiremo la statistica classica con quella di Fermi--Dirac (Sommerfeld, 1928), ottenendo il \emph{gas di Fermi}, e vedremo che il principio di Pauli cambia in modo radicale ciò che significa ``gas'' per una nuvola di elettroni: gli elettroni più rapidi viaggiano a circa $\qty{e6}{\metre\per\second}$ anche a $T=\qty{0}{\kelvin}$, e solo una piccola frazione di essi risponde alla temperatura. Questo spiegherà perché il calore specifico elettronico è due ordini di grandezza più piccolo di quello classico.
+
+\section{Il modello degli elettroni liberi}
+Per iniziare a fare i conti con il trasporto elettronico nei metalli ci conviene partire da un modello volutamente semplice, che rinuncia a una descrizione microscopica dettagliata ma conserva alcuni ingredienti essenziali del fenomeno: il modello di Drude. Esso costituisce un primo quadro classico, utile per introdurre i parametri fondamentali del trasporto di corrente e di calore e per orientarsi tra i fenomeni che incontreremo. I suoi limiti, che emergeranno nel seguito, indicheranno naturalmente la strada verso descrizioni più accurate.
+
+\subsection{Elettroni di valenza e di conduzione}
+Quando atomi isolati formano un solido metallico, gli elettroni più esterni (di valenza) sono debolmente legati e le loro funzioni d'onda si sovrappongono con quelle dei vicini: un elettrone di valenza non appartiene più a un singolo ione, ma all'intero cristallo. Gli elettroni di core, strettamente legati, restano invece attaccati ai nuclei, e formano con essi gli \emph{ioni} positivi.
+
+L'esempio paradigmatico è il sodio, con configurazione elettronica $1s^22s^22p^63s^1$: i dieci elettroni di core formano lo ione $\mathrm{Na^+}$; l'elettrone $3s$ è quello di valenza, e il suo raggio orbitale ($\sim\qty{1.9}{\angstrom}$) è confrontabile con la metà della distanza fra primi vicini nel cristallo BCC ($\qty{3.7}{\angstrom}$): gli orbitali di atomi vicini si sovrappongono e l'elettrone è delocalizzato su tutto il metallo.
+
+\paragraph{Dal potenziale reale alla buca quadrata.}
+Che potenziale vede un elettrone di valenza? Consideriamo una catena unidimensionale di ioni di carica $+q$ a distanza $d$. Fra due ioni consecutivi (posti in $0$ e in $d$) l'energia potenziale coulombiana dell'elettrone è
+\[
+  U_{\mathrm{eq}}(x)=-\frac{eq}{4\pi\varepsilon_0}\Bigl(\frac1x+\frac1{d-x}\Bigr),
+\]
+una successione di buche profonde centrate sugli ioni, separate da barriere di altezza finita a metà strada. La repulsione fra l'elettrone e le nuvole elettroniche di core (di tipo Lennard--Jones) aggiunge un termine $U_{ee}(x)$ che rende il potenziale meno attrattivo vicino agli ioni: $U=U_{\mathrm{eq}}+U_{ee}$.
+
+Per gli stati \emph{legati} (energia al di sotto delle barriere fra ioni) l'elettrone resta localizzato su un atomo: sono gli elettroni di core. Gli elettroni di valenza hanno invece energie al di sopra delle barriere fra ioni vicini (stati \emph{non legati}): la loro energia cinetica è dell'ordine di $E_F\sim\qty{5}{\eV}$, e la carica dello ione è in gran parte schermata dagli altri elettroni. Per essi le ondulazioni del potenziale sono una piccola perturbazione e la funzione d'onda è, in prima approssimazione, un'onda piana. Il potenziale reale si può allora sostituire con il modello più semplice possibile: una \emph{buca quadrata di profondità finita}, con $U=0$ all'interno del metallo e un gradino di altezza $W+E_F$ ai bordi del campione ($W$ è la funzione di lavoro, vedi oltre).
+
+\emph{In parole semplici:} da lontano, e per un elettrone abbastanza energetico, il ``pavimento a uova'' degli ioni sembra piatto; ciò che conta sono solo i bordi del cristallo, che impediscono all'elettrone di uscire.
+
+\begin{definizione}[Modello a elettroni liberi]
+Il \emph{modello a elettroni liberi} descrive i metalli assumendo che
+\begin{enumerate}
+  \item ogni atomo di valenza $z$ ceda $z$ elettroni al gas di \emph{elettroni di conduzione} ($z=1,2,3$ per Na, Mg, Al): la densità di elettroni è $n=z\,n_{\mathrm{at}}$;
+  \item gli elettroni \emph{non interagiscono con gli ioni} (approssimazione di elettrone libero) \emph{né fra di loro} (approssimazione di elettrone indipendente): ciascuno si muove in un potenziale costante all'interno del metallo, e il cristallo agisce come una scatola che li confina.
+\end{enumerate}
+\end{definizione}
+
+La densità di elettroni si esprime spesso con il \emph{raggio $r_s$} del volume sferico per elettrone, $\tfrac43\pi r_s^3=1/n$, in unità del raggio di Bohr: per i metalli, $r_s/a_0\approx2$--$6$. Ad esempio, per il potassio ($n=\qty{1.40e28}{\per\cubic\metre}$) si ha $r_s=4.86\,a_0$.
+
+\begin{approfondimento}{Perché un modello così rozzo funziona?}
+  \noindent
+Le due approssimazioni sembrano insostenibili: l'interazione elettrone--ione e quella elettrone--elettrone hanno entrambe energie di ordine $\sim\qty{10}{\eV}$, ben più dell'energia termica. Le ragioni, che vedremo più precisamente nei capitoli successivi, sono tre. (i) \emph{Schermo}: la carica degli altri elettroni scherma efficacemente il potenziale di ogni ione e di ogni elettrone, riducendone il raggio d'azione a $\sim\qty{1}{\angstrom}$. (ii) \emph{Principio di Pauli}: un elettrone può diffondersi su un altro soltanto verso uno stato \emph{libero}; poiché quasi tutti gli stati vicini all'energia sono già occupati, le collisioni elettrone--elettrone sono fortemente soppresse (con un tasso che cresce come $T^2$). (iii) \emph{Periodicità del potenziale}: gli ioni formano un reticolo periodico, e vedremo nel capitolo sulle bande che in un potenziale periodico gli elettroni si propagano come onde piane modulate (onde di Bloch), senza collisioni con gli ioni a riposo. Il modello a elettroni liberi trascura tutto ciò, ma ne cattura una parte importante.
+\end{approfondimento}
+
+\section{Il modello classico di Drude}
+
+Subito dopo la scoperta dell'elettrone (J.J.\ Thomson, 1897), Drude propose di trattare gli elettroni di conduzione come un gas classico di particelle puntiformi, sulle quali la teoria cinetica dei gas e la statistica di Maxwell--Boltzmann potessero essere applicate senza modifiche. Il modello di Drude è quindi il modello a elettroni liberi della sezione precedente, a cui si aggiungono la statistica classica e un meccanismo di collisione.
+
+\subsection{Le ipotesi}
+La teoria di Drude si fonda su quattro semplicissime ipotesi a partire dalle quali potremo in breve ricavare un relativamente solido modello matematico.
+\begin{enumerate}
+  \item La materia è costituita da ioni positivi, pesanti e fermi di massa $M_i$, e da elettroni leggeri e mobili, di carica $q = -e$ e massa $m_e$. Vale quindi 
+  \[
+    M_i \gg m_e 
+  \] 
+  e di conseguenza, a parità di forza applicata, l'effetto sugli elettroni deve essere clamorosamente maggiore rispetto a quello sugli ioni, considerabili quindi statici in buona approssimazione. Si noti che questo approccio è totalmente \textbf{classico}.
+  \item Fra una collisione e l'altra, ogni elettrone si muove di moto libero (in assenza di campi esterni) o accelerato dai soli campi esterni $\bm{E}$ e $\bm{B}$, senza risentire di alcun tipo di interazione (elettrostatica e/o gravitazionale) né degli ioni né degli altri elettroni.
+  \item Le \emph{collisioni} sono eventi istantanei in cui l'elettrone cambia bruscamente velocità, in direzione e modulo, e che gli permettono di raggiungere l'equilibrio termico con l'ambiente: dopo la collisione, l'elettrone ha una velocità casuale con distribuzione termica in accordo a Boltzmann, a prescindere dalla velocità che aveva prima, \emph{senza memoria} del campo. (Non sono quindi collisioni elastiche nel senso della meccanica: l'energia dell'elettrone viene ceduta o assorbita dal reticolo, ed è proprio questo a garantire la termalizzazione.)
+  \item La probabilità di collisione in un tempo infinitesimo $\dd t$ è $\dd t/\tau$, con $\tau$ \emph{tempo di rilassamento}.
+\end{enumerate}
+
+\subsubsection{Tempo medio fra due collisioni consecutive}
+Dalla quarta ipotesi possiamo ricavarci facilmente il tempo medio che intercorre fra due collisioni consecutive. La probabilità che l'elettrone \emph{non} subisca collisioni in $\dd t$ è:
+\[
+  p_{NC}(\dd{t}) = 1-\frac{\dd{t}}{\tau}.
+\]
+Assumendo di scegliere un intervallo finito di tempo $\Delta t = t-t_0$, con $t_0 = 0$, immaginiamo che l'elemento elementare $\dd{t}$ sia dato dalla divisione equa di $\Delta t$ in $N$ parti\footnote{Si noti che l'ipotesi dell'equità delle divisioni non limita assolutamente la generalità del nostro calcolo: stiamo scegliendo fra le infinite partizioni possibili di un intervallo quella che isola $N$ parti uguali fra loro.}, con $N\to \infty$. 
+\[
+  \dd{t} = \frac{\Delta t}{N} = \frac{t}{N}.
+\]
+La probabilità di \emph{non} avere collisioni su $\Delta t$ può essere intesa come prodotto delle probabilità \emph{indipendenti} che l'urto non avvenga in nessuna delle $N$ parti dell'intervallo:
+\[
+  p_{NC}(\Delta t) = p_{NC}(t) = \lim_{N\to\infty} \prod_{j = 1}^N \left(1-\frac{t}{\tau N}\right) = \lim_{N\to\infty}\left(1-\frac{t}{\tau N}\right)^N = e^{-t / \tau}.
+\]
+Quanto appena trovato, in teoria della probabilità, assume il nome di \emph{funzione di sopravvivenza} della distribuzione di probabilità analizzata. Il tempo medio fra due collisioni si trova quindi come:
+\[
+  \avg{t} = \int_0^\infty p_{NC}(t)\dd{t} = \tau,
+\]
+corrispondendo esattamente al tempo di rilassamento. 
+
+Una conseguenza di questo fatto che ci servirà subito. La distribuzione esponenziale è \emph{senza memoria}: all'istante in cui lo osserviamo, un elettrone ha davanti a sé un tempo medio $\tau$ prima della prossima collisione, \emph{indipendentemente} da quanto tempo fa ha subito l'ultima. Per simmetria, anche il tempo medio trascorso dall'ultima collisione vale $\tau$.
+
+\subsection{Conducibilità elettrica}
+
+Partiamo dai fatti sperimentali. A temperatura ambiente la resistività dei metalli è compresa fra $\sim\qty{e-8}{\ohm\metre}$ (Cu, Ag) e $\sim\qty{e-6}{\ohm\metre}$; diminuisce in modo monotono al diminuire della temperatura e aumenta se si aggiungono piccole quantità di impurezze. Un buon modello deve spiegare almeno questo.
+
+
+Consideriamo adesso un metallo con densità elettronica uniforme $n$. In assenza di forzanti esterne come un campo elettrico, la velocità media dei portatori di carica è nulla perché le direzioni di moto sono casuali\footnote{Questo è un noto risultato della meccanica statistica di Boltzmann.}. Con un campo esterno $\bm{E}$, invece, l'elettrone è libero di accelerare fra due collisioni consecutive.
+
+\paragraph{L'equazione del moto con le collisioni.} Indichiamo con $\bm{p}(t)$ la quantità di moto \emph{media} per ciascun elettrone. Come visto, nell'intervallo $\dd t$ ciascun portatore sopravvive senza collisioni con probabilità $1-\dd t/\tau$ e in tal caso acquista impulso pari a $\bm{F}\dd t$; con probabilità $\dd t/\tau$ collide e riparte con velocità casuale, cioè con impulso medio nullo. Perciò:
+\[
+  \bm{p}(t+\dd t) = \Bigl(1-\frac{\dd t}{\tau}\Bigr)\bigl[\bm{p}(t)+\bm{F}\dd t\bigr] \quad\Longrightarrow\quad \dv{\bm{p}}{t} = \bm{F}-\frac{\bm{p}}{\tau},
+\]
+trascurando i termini del second'ordine in $\dd t$. Le collisioni si comportano quindi come un attrito: se spegniamo la forza, l'impulso medio decade come $e^{-t/\tau}$. Questa equazione, valida per qualsiasi forza $\bm{F}$, è il fondamento di tutto il modello. Con la sola forza elettrica $\bm{F}=-e\bm{E}$ e $\bm{p}=m_e\bm{v}$, in regime stazionario ($\dot{\bm{p}}=\bm{0}$), la velocità media dei portatori è la \emph{velocità di deriva}:
+\begin{equation}
+    \bm{v}_d = -\frac{e\tau}{m_e}\bm{E}.
+    \label{eq:vdrift}
+\end{equation}
+Lo stesso risultato si ottiene con un argomento più intuitivo: fra due collisioni l'elettrone accelera con $\bm{a}=-e\bm{E}/m_e$, e la velocità media è quella acquisita nel tempo medio trascorso dall'ultima collisione, che per quanto visto sopra vale proprio $\tau$.
+
+Dalla definizione di densità di corrente, poi:
+\[
+  \bm{j} = nq\bm{v} = -ne \bm{v}_d = \frac{ne^2\tau}{m_e}\bm{E}.
+\]   
+Invocando in ultimo la \emph{legge di Ohm microscopica} $\bm{j} = \sigma\bm{E}$ possiamo comodamente isolare la conducibilità elettrica e ottenere:
+\begin{equation}
+     \sigma = \frac{ne^2\tau}{m_e}.
+       \label{eq:drude}
+\end{equation}
+La \eqref{eq:drude} contiene il parametro $\tau$, che sappiamo solo ricavare dal confronto con l'esperimento (per esempio per il rame, con $\sigma=\qty{5.96e7}{\per\ohm\per\metre}$ e $n=\qty{8.47e28}{\per\cubic\metre}$) si ottiene $\tau=m\sigma/ne^2\approx\qty{2.5e-14}{\second}$, e per i metalli semplici a temperatura ambiente $\tau\sim\qty{e-14}{\second}$.
+
+\subsubsection{Il cammino libero medio e il modulo di $\bm{v}_d$: primi indizi della fallacia del modello di Drude}
+Il modello di Drude ci permette di ricavare ancora un dato molto interessante riguardo il moto degli elettroni nel cristallo: il \emph{cammino libero medio}, ovvero la distanza media fra collisioni. Il calcolo, di matrice ancora estremamente classica, richiede tuttavia di disinteressarci della velocità di deriva in forza della cosiddetta velocità \emph{casuale} degli elettroni, ovvero quella di origine prettamente termica, e quindi statistica, voluta da Boltzmann. Si noti che nel calcolo precedente non abbiamo tenuto in considerazione questa velocità termica $v_{th}$ in quanto stavamo analizzando il moto \emph{medio} dei portatori: la casualità di $v_{th}$ implica media nulla su tutta la popolazione elettronica che, quindi, si muove globalmente alla velocità di deriva $v_d$. 
+
+Il \emph{Teorema dell'equipartizione dell'energia} garantisce che, in un gas classico di elettroni con 3 gradi di libertà, ogni particella abbia energia cinetica media:
+\[
+  K = \frac{3}{2}k_B T = \frac{1}{2}m_ev_{th}^2 \implies v_{th} = \sqrt{\frac{3k_BT}{m_e}}\approx\qty{1.2e5}{\metre\per\second}
+\] 
+a temperatura ambiente. Il cammino libero medio è $\ell=v_{\mathrm{th}}\tau\approx\qty{3}{\nano\metre}$ per il rame, cioè una decina di distanze interatomiche (le slide, con $\tau\sim\qty{e-14}{\second}$, danno $\sim1$--$\qty{10}{\angstrom}$): una grandezza che sembrava dare ragione all'idea di Drude delle collisioni elettrone--ione. Vedremo però che, essendo l'assunzione sulla velocità del singolo elettrone $v_{th}$ intrinsecamente sbagliata, questo dato era in realtà fuorviante.
+
+\paragraph{La velocità di deriva è minuscola.} Per un campo di $\qty{1}{\volt\per\metre}$ nel rame, \eqref{eq:vdrift} dà $v_{\mathrm{d}}=e\tau E/m\approx\qty{4.4e-3}{\metre\per\second}$: poco più di \qty{4}{\milli\metre\per\second}, trascurabile rispetto al moto casuale\footnote{\emph{Perché non calcolare il cammino libero medio usando $v_d$?} Si tenga presente che un elettrone in moto entro un metallo va incontro ad urti \emph{a prescindere dal campo elettrico esterno}. Essendo $v_d \propto E$, si otterrebbe $\ell \propto E$ che sarebbe un cortocircuito logico per quanto appena evidenziato.}.
+
+\subsection{Conducibilità termica e legge di Wiedemann--Franz}
+Ci siamo occupati del trasporto di corrente. Dobbiamo passare adesso a quello del calore.
+
+Dal 1853 è nota una relazione sperimentale universale fra la conducibilità elettrica $\sigma$ e la conducibilità termica $\kappa$ nei metalli: i buoni conduttori elettrici sono anche buoni conduttori termici, e il rapporto $\kappa/\sigma$ è proporzionale alla temperatura, con una costante praticamente uguale per tutti i materiali. Per il calore, la densità di corrente termica è data dalla \emph{legge di Fourier}:
+\begin{equation}
+  \bm{j}_q=-\kappa\nabla T.
+  \label{eq:fourier}
+\end{equation}
+Questa correlazione suggerì a Drude che nei metalli siano gli stessi elettroni a occuparsi del trasporto sia della carica sia del calore.
+
+\subsubsection{Derivazione cinetica della legge di Fourier}
+Per iniziare, è necessario comprendere cosa rappresenta fisicamente la corrente termica della \eqref{eq:fourier}. In piena similitudine con il caso elettromagnetico, in cui $\bm{j}$ rappresenta il flusso di cariche nell'unità di superficie nell'unità di tempo, $\bm{j}_q$ rappresenta il \emph{flusso di calore} nell'unità di superficie nell'unità di tempo. Nel caso di un gas di elettroni in moto alla velocità $\bm{v}$, si può quindi esprimere come\footnote{Si noti che per ottenere la controparte elettromagnetica è sufficiente scambiare l'energia con la carica, come facilmente intuibile.}:
+\[
+  \bm{j}_q = n \bm{v} \varepsilon(T),
+\]
+dove $\varepsilon(T)$ è l'energia media di ciascun portatore alla temperatura $T$.
+
+Consideriamo ora, per semplicità, un gradiente termico e un moto unidimensionale lungo l'asse $x$. Gli elettroni che raggiungono un punto $x_0$ provenendo da sinistra hanno subito l'ultima collisione (in media) nel punto $x_0 - \ell = x_0-v_x\tau$, trovandosi all'equilibrio termico alla temperatura locale $T(x_0-\ell)$. Ciascun portatore trasporta quindi un'energia termica pari a $\varepsilon(T(x_0-\ell))$. Similmente, quelli provenienti da destra trasportano un'energia $\varepsilon(T(x_0+\ell))$.
+
+Essendo gli elettroni equamente distribuiti nelle due direzioni, in media nella posizione $x_0$ metà di essi viaggia verso destra con $v = v_x$ e l'altra metà verso sinistra con $v = -v_x$, data la distribuzione casuale delle velocità. Il flusso netto di energia termica attraverso una superficie ortogonale al moto, posizionata in $x_0$, è quindi:
+\[
+  j_q=\frac{1}{2}nv_x\varepsilon(T(x_0-\ell))-\frac{1}{2}nv_x\varepsilon(T(x_0+\ell)) = \frac{1}{2}nv_x \left[\varepsilon(T(x_0-\ell)) - \varepsilon(T(x_0+\ell)) \right].
+\]
+Poiché il cammino libero medio $\ell$ è microscopicamente piccolo, possiamo espandere il termine in parentesi al primo ordine in serie di Taylor\footnote{Si ricordi che $f(x+\dd{x})-f(x) \simeq \dd{x} \dv{f}{x}$.}:
+\[
+\begin{aligned}
+  \varepsilon(T(x_0-\ell))-\varepsilon(T(x_0+\ell)) &= \varepsilon(T(x_0-\ell)) - \varepsilon(T(x_0)) + \varepsilon(T(x_0)) - \varepsilon(T(x_0+\ell)) \\
+  &\simeq -\ell \frac{\dd\varepsilon}{\dd x} - \ell \frac{\dd\varepsilon}{\dd x} = -2\ell\dv{\varepsilon}{x} = -2\ell \frac{\dd\varepsilon}{\dd T}\frac{\dd T}{\dd x} = -2v_x \tau \frac{\dd\varepsilon}{\dd T}\frac{\dd T}{\dd x}.
+  \end{aligned}
+\]
+Sostituendo questa espansione nel flusso termico, otteniamo:
+\[
+  j_q \simeq -nv_x^2\tau\frac{\dd\varepsilon}{\dd T}\frac{\dd T}{\dd x}.
+\]
+In un gas isotropo in 3D, la velocità quadratica media lungo una singola direzione spaziale è un terzo di quella totale: $\langle v_x^2\rangle=v^2/3$. Ricordando inoltre la definizione termodinamica del calore specifico elettronico per unità di volume $c_{\mathrm{el}}=n\,\dd\varepsilon/\dd T$, abbiamo\footnote{Il calore specifico usato è rigorosamente \emph{a volume costante}: ci stiamo implicitamente interrogando sulla variazione di energia interna del sistema che corrisponde a una variazione della temperatura quando il volume del sistema è tenuto costante (come nel caso di un solido, il cui volume è in buona approssimazione costante anche quando sottoposto a fonti di calore \emph{non estreme}).}:
+\[
+  j_q = -\frac{v^2}{3}\tau c_{\text{el}} \dv{T}{x},
+\]
+che corrisponde alla componente $x$ del vettore $\bm{j}_q$ costruito come segue:
+\[
+  \bm{j}_q = -\frac{1}{3} v^2 \tau c_{\text{el}}\nabla T,
+\]
+da cui si ricava la conducibilità termica per confronto con la \eqref{eq:fourier}:
+\begin{equation}
+  \kappa=\frac{1}{3}v^2\tau\,c_{\mathrm{el}}=\frac{1}{3}v\ell\,c_{\mathrm{el}} . 
+  \label{eq:kappakinetic}
+\end{equation}
+Per valutare quantitativamente questo risultato, Drude sfruttò le stime del gas ideale classico, in particolare ipotizzò $c_{\mathrm{el}}=\frac{3}{2}nk_B$. Dividendo la conducibilità termica \eqref{eq:kappakinetic} per quella elettrica (eq. \eqref{eq:drude}), il tempo di rilassamento $\tau$ si semplifica:
+\[
+  \frac{\kappa}{\sigma}=\frac{\frac{1}{3}v^2\tau\cdot\left(\frac{3}{2}nk_B\right)}{ne^2\tau/m}=\frac{1}{2}\frac{mv^2}{e^2}k_B.
+\]
+Dal Teorema dell'equipartizione dell'energia, $\frac{1}{2}mv^2=\frac{3}{2}k_BT$, poi:
+\[
+  \frac{\kappa}{\sigma}=\frac{3}{2}\left(\frac{k_B}{e}\right)^2 T,
+\]
+ottenendo una relazione lineare con la temperatura. La costante di proporzionalità:
+\begin{equation}
+  L = \frac{\kappa}{\sigma T} = \frac{3}{2}\left(\frac{k_B}{e}\right)^2
+  \label{eq:numlorenz}
+\end{equation}
+prende il nome di \emph{numero di Lorenz} e l'equazione corrisponde alla \textbf{Legge di Wiedemann-Franz}. Apparentemente, tutto ciò che è difficile da conoscere ($\tau$, $\ell$, $n$) è \emph{scomparso} e la grandezza che resta contiene solo costanti fondamentali\footnote{Per chi non lo avesse notato, quanto previsto è \emph{stupendo}! Conoscendo unicamente una delle conducibilità del materiale, dovrebbe essere perfettamente prevedibile l'altra.}. L'esperimento conferma l'universalità del risultato: i valori misurati a $\qty{0}{\celsius}$ sono $L=2.23$ (Cu), $2.31$ (Ag), $2.35$ (Au), $2.31$ (Zn) $\times\qty{e-8}{\watt\ohm\per\kelvin\squared}$ e lievemente più alti a $\qty{100}{\celsius}$ (Tabella~\ref{tab:lorenz}). Tutti sono molto vicini fra loro, e \emph{circa il doppio} del valore di Drude di sopra, $L_{\mathrm{Drude}}=\qty{1.11e-8}{\watt\ohm\per\kelvin\squared}$. Perché dunque, nel suo articolo originale, la previsione appariva in accordo perfetto?
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lcc}
+\toprule
+Metallo & $L$ a $\qty{0}{\celsius}$ & $L$ a $\qty{100}{\celsius}$\\
+\midrule
+Cu & 2.23 & 2.33\\
+Ag & 2.31 & 2.37\\
+Au & 2.35 & 2.40\\
+Zn & 2.31 & 2.33\\
+Cd & 2.42 & 2.43\\
+Mo & 2.61 & 2.79\\
+Pb & 2.47 & 2.56\\
+\bottomrule
+\end{tabular}
+\caption{Numeri di Lorenz sperimentali, in unità di $\qty{e-8}{\watt\ohm\per\kelvin\squared}$ (dalle slide). Il valore di Drude è $1.11$, quello di Sommerfeld (Sezione~\ref{sec:sommerfeldtrasporto}) $2.44$.}
+\label{tab:lorenz}
+\end{table}
+
+\begin{concettochiave}{Legge di Wiedemann--Franz: un errore di calcolo e due errori che si compensano}
+\noindent
+Per i metalli, il rapporto tra conducibilità termica ed elettrica scalato per la temperatura assoluta
+\[
+  L=\frac{\kappa}{\sigma T}
+\]
+definisce il \emph{numero di Lorenz}. Secondo l'approssimazione di Drude, $L$ è una costante universale pari a $L_{\mathrm{Drude}}=\frac{3}{2}(k_B/e)^2=\qty{1.11e-8}{\watt\ohm\per\kelvin\squared}$, formata unicamente da costanti fondamentali e indipendente dai parametri microscopici del materiale ($n, m, \tau$). Sono necessarie due osservazioni distinte.
+
+\emph{(i) L'accordo ``perfetto'' dell'articolo originale era dovuto a un errore numerico.} Nel calcolo originale Drude introdusse un fattore $2$ errato (nella stima della conducibilità), ottenendo $L=\qty{2.24e-8}{\watt\ohm\per\kelvin\squared}$, praticamente il valore sperimentale. Il valore corretto del \emph{suo} modello è invece la metà.
+
+\emph{(ii) Che il modello sbagli ``solo'' di un fattore $2$, anziché di due ordini di grandezza, è merito di una compensazione di errori macroscopici della teoria classica:}
+\begin{itemize}
+    \item l'aver \emph{sovrastimato} il calore specifico elettronico $c_{\mathrm{el}}$ di un fattore $\sim 100$ (ipotizzando che tutti gli elettroni fossero termicamente attivi);
+    \item l'aver contemporaneamente \emph{sottostimato} l'energia cinetica (e quindi $v^2$) di un fattore $\sim 100$, ignorando le altissime velocità quantistiche imposte dal principio di esclusione di Pauli ($v_F$).
+\end{itemize}
+Comprenderemo meglio l'origine di questi errori nel prosieguo della trattazione.
+\end{concettochiave}
+
+\begin{pillola}{Calore specifico per unità di volume}
+  \noindent
+Nel paragrafo precedente si sono date per scontate le seguenti definizioni di \emph{calore specifico elettronico per unità di volume}:
+\[
+  c_{\text{el}} = n\dv{\varepsilon}{T} = \frac{3}{2}nk_B.
+\]  
+Ci preoccupiamo ora di dimostrare la catena di uguaglianze. Iniziamo dal legame con l'energia media del singolo elettrone $\varepsilon$. Detto $\nu$ il numero di moli di un gas, il calore specifico molare a volume costante è definito come:
+\[
+  c_{el}^{mol} = \frac1{\nu}\left(\frac{\delta Q}{\dd T}\right)_V,
+\]  
+con $Q$ il calore scambiato dal sistema. Il calore specifico per unità di volume, quindi, si scrive mimando la forma di $c_{mol}$ e considerando che a volume costante (nessun lavoro) si ha $\delta Q = \dd{U}$, con $U  = N\varepsilon$ l'energia interna del sistema e $N$ il numero di elettroni:
+\begin{equation}
+  c_{el}^V = \frac{1}{V}\left(\pdv{U}{T}\right)_V = \frac{1}{V}\left(\pdv{(N\varepsilon)}{T}\right)_V = \frac{N}{V}\left(\pdv{\varepsilon}{T}\right)_V = n\left(\pdv{\varepsilon}{T}\right)_V.
+  \label{eq:cel}
+\end{equation}
+La seconda uguaglianza è una conseguenza del teorema dell'equipartizione: l'energia di un elettrone in moto con 3 gradi di libertà alla temperatura $T$ è $\varepsilon = 3/2 k_B T$. Applicando la \eqref{eq:cel} si ottiene:
+\[
+ c_{el}^V = n\left(\pdv{\varepsilon}{T}\right)_V = \frac{3}{2}nk_B.
+\]
+\end{pillola}
+
+\subsection{L'effetto Hall}
+Una prima concreta smentita relativa all'approccio di Drude per descrivere il trasporto elettronico arriva dal mondo dell'elettromagnetismo.
+
+Scoperto nel 1879 da Edwin Hall (all'epoca dottorando), l'\emph{effetto Hall} fornisce le basi moderne per i calcoli standard della densità dei portatori di un metallo. 
+
+\subsubsection{La derivazione fisica}
+Si immagini un conduttore a forma di lastra (di larghezza $w$ e spessore $t$), fermo nel sistema del laboratorio e percorso da una corrente longitudinale $I$. I portatori di carica si muovono al suo interno con una velocità di deriva $\bm{v}_d$. Se si applica un campo magnetico uniforme $\bm{B}$ perpendicolare alla direzione della corrente e alla faccia della lastra (cioè diretto lungo lo spessore $t$), le cariche in moto subiscono la forza di Lorentz:
+\[
+  \bm{F}_m = q\bm{v}_d \times \bm{B}.
+\]
+Questa forza deflette i portatori trasversalmente, facendoli accumulare sulle facce laterali del campione. Lo squilibrio di carica induce un campo elettrico trasverso $\bm{E}$, detto \emph{campo di Hall}, che esercita sui portatori in transito una forza elettrostatica opposta a quella magnetica. La condizione di equilibrio stazionario si raggiunge quando le due forze si bilanciano esattamente:
+\[
+  q\bm{E} + q\bm{v}_d \times \bm{B} = \bm{0} \implies \bm{E} = -\bm{v}_d \times \bm{B}.
+\]
+
+\subsubsection{L'approccio di Drude}
+Per scoprire come il modello di Drude si inserisce in questo contesto, riprendiamo l'equazione del moto con le collisioni, $\dd\bm{p}/\dd t=\bm{F}-\bm{p}/\tau$, questa volta con la forza di Lorentz completa $\bm{F}=-e(\bm{E}+\bm{v}\times\bm{B})$:
+\[
+  m\left(\frac{\dd\bm{v}}{\dd t}+\frac{\bm{v}}{\tau}\right)=-e(\bm{E}+\bm{v}\times\bm{B}).
+\]
+Cerchiamo adesso la soluzione in regime stazionario, quindi con $\dot{\bm{v}} = 0$ e $\bm{v} = \bm{v}_d$:
+\[
+  m \frac{\bm{v}_d}{\tau} = -e \bm{E} - e\bm{v}_d \times \bm{B}.
+\]  
+Isolando il campo elettrico, abbiamo:
+\[
+  \bm{E} = - \frac{m}{e} \frac{\bm{v}_d}{\tau} - \bm{v}_d \times \bm{B}.
+\]
+Poiché la densità di corrente per elettroni in moto alla velocità di deriva è definita come $\bm{j} = -en\bm{v}_d$, scriviamo
+\[
+  \bm{E}=\frac{m}{ne^2\tau}\bm{j}+\frac{1}{ne}\,\bm{j}\times\bm{B}.
+\]
+Con $\bm{j}=j\hat{\bm{u}}_x$ (nella geometria di Hall la corrente non può fluire lungo $y$, dove il circuito è aperto) e $\bm{B}=B\hat{\bm{u}}_z$, risulta $\bm{j}\times\bm{B}=-jB\,\hat{\bm{u}}_y$ e quindi
+\[
+  \bm{E} = \frac{m}{ne^2\tau}\,j\,\hat{\bm{u}}_x - \frac{1}{ne}\,jB\,\hat{\bm{u}}_y \implies 
+  \begin{pmatrix}
+    E_x \\ E_y
+  \end{pmatrix}
+  = 
+  \begin{pmatrix}
+    \rho\, j \\
+    -\dfrac{1}{ne}\,jB
+  \end{pmatrix} \quad\text{con} \quad \rho = \frac{m}{ne^2\tau} = \frac{1}{\sigma}.
+\]
+Si definisce il \emph{coefficiente di Hall}:
+\begin{equation}
+  {\ R_H\equiv\frac{E_y}{jB}=-\frac{1}{ne}\ }.
+  \label{eq:RH}
+\end{equation}
+
+In termini operativi, le grandezze direttamente accessibili in laboratorio non sono le densità o le velocità microscopiche, bensì la corrente totale $I$ e la differenza di potenziale trasversale, nota come tensione di Hall $V_H$. 
+Sapendo che il campo di Hall $E_y$ è uniforme lungo la larghezza $w$ della lastra, la tensione ad esso associata è banalmente l'integrale del campo lungo la larghezza, ovvero $V_H = E_y w$. Allo stesso modo, la corrente totale che attraversa la sezione ortogonale di area $A = wt$ è $I = jwt$. Sostituendo queste espressioni ($E_y = V_H/w$ e $j = I/wt$) nella definizione \eqref{eq:RH}, il coefficiente di Hall assume una forma di immediato utilizzo sperimentale:
+\[
+  R_H = \frac{V_H/w}{(I/wt)B} = \frac{V_H t}{IB}.
+\]
+Dalla definizione teorica e dalla sua formulazione pratica si deducono tre implicazioni fisiche fondamentali:
+\begin{enumerate}
+  \item \textbf{Misura diretta della densità:} $R_H$ è inversamente proporzionale alla sola densità $n$ ed è strutturalmente \emph{indipendente} dal tempo di scattering $\tau$ (parametro fenomenologico difficilmente stimabile a priori) e dal campo magnetico $B$. Costituisce quindi lo strumento d'elezione per contare i portatori mobili in un materiale.
+  \item \textbf{Segno della carica:} il segno della tensione misurata rivela esplicitamente il segno algebrico dei portatori di carica in transito. Si ottiene $R_H < 0$ per gli elettroni, e $R_H > 0$ nell'ipotesi di cariche positive. L'ultima possibilità è ovviamente da scartarsi nell'approccio classico di Drude che vuole la corrente trasportata \emph{unicamente} dagli elettroni, intrinsecamente di carica negativa.
+  \item \textbf{Magnetoresistenza nulla:} nella geometria di Hall ($j_y=0$) il campo elettrico longitudinale risulta $E_x = \rho j$, un'espressione svincolata dall'intensità di $B$. Il modello fallisce quindi nel prevedere la dipendenza della resistività dal campo magnetico (magnetoresistenza), un fenomeno invece sperimentalmente osservato.
+\end{enumerate}
+Quanto all'ordine di grandezza, per una lastra di rame (Cu) spessa $t=\qty{1}{\milli\metre}$, attraversata da una corrente $I=\qty{1}{\ampere}$ e immersa in un campo magnetico $B=\qty{1}{\tesla}$, la tensione misurata ai bordi è estremamente piccola ma rilevabile con strumentazione sensibile: $|V_H| = |R_H| I B / t \approx \qty{74}{\nano\volt}$.
+
+\subsubsection{L'anomalia del Berillio e dello Zinco}
+Segue una tabella riportante i valori di $R_H$ valutati sperimentalmente in confronto alle previsioni teoriche basate sulla \eqref{eq:RH}, sia per i metalli solidi sia per gli stessi metalli allo stato liquido. La densità elettronica è calcolata a partire dalla densità atomica $n_{\text{at}}$ del metallo moltiplicata per il {numero di elettroni di valenza} $z$.
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lcccccc}
+\toprule
+Metallo & $z$ & $n\ [\qty{e28}{\per\cubic\metre}]$ & $-1/ne$ & $R_H^{\mathrm{solido}}$ & $R_H^{\mathrm{liquido}}$\\
+\midrule
+Na & 1 & 2.65 & $-23.6$ & $-25$ & $-25.5$\\
+Cu & 1 & 8.47 & $-7.4$ & $-5.5$ & $-8.25$\\
+Ag & 1 & 5.86 & $-10.7$ & $-9.0$ & $-12.0$\\
+Au & 1 & 5.90 & $-10.6$ & $-7.2$ & $-11.8$\\
+Be & 2 & 24.7 & $-2.5$ & $+24.4$ & $-2.6$\\
+Zn & 2 & 13.2 & $-4.7$ & $+3.3$ & $-5$\\
+Al & 3 & 18.1 & $-3.5$ & $-3.5$ & $-3.9$\\
+\bottomrule
+\end{tabular}
+\caption{Confronto fra la previsione del modello a elettroni liberi per il coefficiente di Hall e i valori sperimentali per metalli solidi e liquidi (valori sperimentali dalle slide, in unità di $\qty{e-11}{\cubic\metre\per\coulomb}$; i valori $-1/ne$ sono calcolati con le densità elettroniche $n=z\,n_{\mathrm{at}}$).}
+\label{tab:hall}
+\end{table}
+\noindent
+Il confronto sistematico tra i valori teorici ideali e i dati misurati (Tabella~\ref{tab:hall}) evidenzia la più severa contraddizione interna del modello classico. Se per i metalli alcalini (Na) e nobili (Cu, Ag, Au) l'accordo quantitativo è accettabile (entro il $\sim\qty{50}{\percent}$), per i metalli bivalenti come Berillio (Be) e Zinco (Zn) il coefficiente di Hall misurato risulta clamorosamente \emph{positivo}.
+
+Un indizio importante viene dall'ultima colonna: \emph{allo stato liquido} le discrepanze quasi scompaiono, e anche Be e Zn tornano ad avere $R_H<0$ in buon accordo con $-1/ne$. La sorgente delle anomalie non è dunque nel gas di elettroni in sé, ma nell'\emph{interazione degli elettroni con il reticolo cristallino ordinato}.
+
+Il segno positivo per il solido implicherebbe il paradosso di una corrente elettrica trasportata da cariche di conduzione positive, un'assurdità insormontabile per il modello a elettroni liberi, che non risolveremo nemmeno sostituendo la statistica classica con la meccanica quantistica del gas di Fermi. Come vedremo, questa smentita empirica renderà imprescindibile il superamento del concetto di gas libero a favore della teoria delle bande, grazie alla quale prenderà forma il concetto di \emph{lacuna}.
+
+\subsection{I limiti del modello di Drude}
+
+Le difficoltà sono tre, a cui se ne aggiunge una quarta più generale.
+\begin{enumerate}
+  \item \textbf{Il segno di $\bm{R_H}$.} Come visto, in alcuni metalli $R_H>0$.
+  \item \textbf{Il cammino libero a bassa temperatura.} A bassa temperatura la resistività di un metallo puro diminuisce di molti ordini di grandezza, quindi $\tau$ aumenta di altrettanto e $\ell$ raggiunge valori macroscopici (millimetri) in cristalli purissimi: ben oltre i pochi \si{\angstrom} della distanza fra ioni. Dunque gli elettroni \emph{non} sbattono sugli ioni come su degli ostacoli.
+  \item \textbf{Il calore specifico elettronico.} Il termine $\tfrac32nk_B$, ipotizzato per Drude, aggiungerebbe $\tfrac32R$ per mole di elettroni di valenza al contributo $3R$ del reticolo (legge di Dulong--Petit). Nessuna misura mostra un tale contributo: il calore specifico dei metalli a temperatura ambiente è essenzialmente $\sim3R$, come quello di un isolante. Questo è un errore \emph{quantitativo} (di quasi due ordini di grandezza) più che qualitativo.
+\end{enumerate}
+A queste si aggiunge l'impossibilità di spiegare l'esistenza degli \emph{isolanti}: se il modello fosse corretto, ogni solido con elettroni di valenza dovrebbe essere un metallo. Il fisico Nevill Mott ricordò che da studente, intorno al 1925, chiese al proprio tutore perché alcuni solidi fossero isolanti e altri metalli; ``mi disse che non lo si capiva'' (e fu per lui buono sapere \emph{dove} finiva la conoscenza del tempo). La risposta richiederà la meccanica quantistica.
+
+\section{Il gas di Fermi allo zero assoluto}
+Per fare il salto concettuale necessario a correggere il tiro del modello semiclassico degli elettroni liberi è necessario servirci della meccanica quantistica: \emph{quale miglior modo di studiare l'infinitamente piccolo?}
+
+Inizia quindi una sezione d'impronta prettamente teorica che porrà le fondamenta per comprendere l'approccio di Arnold \emph{Sommerfeld} (1928). Per concederci però del brio, d'ora in poi \emph{bareremo} un pochettino... Drude, infatti, non conosceva l'equazione di Schrödinger ma noi sì! 
+
+Sostituiamo allora la statistica classica con la meccanica quantistica, mantenendo l'ipotesi di elettroni liberi e indipendenti e vediamo cosa ci suggerisce il nuovo modello. Il problema che ci troveremo a risolvere è identico a quello di una particella libera confinata in una scatola.
+
+\subsection{Stati di singola particella e confinamento}
+Gli elettroni di conduzione si muovono in una buca di potenziale, dove il potenziale interno è $\phi=0$ e le pareti del metallo costituiscono una barriera insormontabile; consideriamo elettroni confinati in un cubo macroscopico di lato $L$ e volume $V=L^3$. L'equazione di Schrödinger indipendente dal tempo al suo interno è:
+\[
+  -\frac{\hbar^2}{2m}\nabla^2\psi=E\psi.
+\]
+Le sue soluzioni sono date da onde piane $\psi_{\bm{k}}(\bm{r})=V^{-1/2}\,e^{i\bm{k}\cdot\bm{r}}$, opportunamente normalizzate sul volume $V$. 
+Per ottenere un modello dotato di senso fisico, oltre che di rigore matematico, occorre ancora imporre le fantomatiche condizioni al contorno. 
+
+Però, anziché richiedere l'annullamento della funzione d'onda sulle pareti (che darebbe origine a rigide onde stazionarie, prive di quantità di moto netta e quindi incapaci di descrivere una corrente), per studiare le proprietà macroscopiche del metallo risulta matematicamente più agevole, e fisicamente più adatto al trasporto, imporre le \emph{condizioni periodiche al contorno} (di Born--von Kármán), separatamente lungo ciascun asse:
+\[
+  \psi(x+L,y,z)=\psi(x,y+L,z)=\psi(x,y,z+L)=\psi(x,y,z),
+\]
+che simulano un cristallo idealmente infinito e privo di effetti di bordo e ammettono onde \emph{viaggianti}\footnote{Per quanto una scelta apparentemente non fondata, risulta assolutamente \emph{furba}: le proprietà di bulk di un solido macroscopico non possono dipendere dalle condizioni imposte sulla sua superficie, quindi possiamo scegliere quelle più comode. Nel caso del reticolo cristallino la condizione di Born--von Kármán verrà applicata all'\emph{intero} cristallo, formato da $N$ celle, e non alla singola cella: la periodicità sulla scala della cella sarà invece una conseguenza del potenziale periodico, e verrà codificata dal teorema di Bloch.}. 
+Lungo l'asse $x$ abbiamo quindi:
+\[
+  \frac{e^{ik_x (x+L)}}{\sqrt{V}} = \frac{e^{ik_xx}}{\sqrt{V}} \implies e^{ik_x (x+L)} = e^{ik_xx} \implies e^{ik_xL} = 1,
+\] 
+e analogamente per $y$ e $z$. Le tre componenti del vettore d'onda sono quindi quantizzate:
+\begin{equation}
+  k_i=\frac{2\pi}{L}\,n_i \implies \bm{k} = \frac{2\pi}{L}\bm{n},  \qquad \bm{n}\in\mathbb{Z}^3. 
+  \label{eq:kquant}
+\end{equation}
+
+\subsubsection{Lo spettro energetico e lo spazio dei momenti}
+L'energia del singolo elettrone si trova applicando l'operatore hamiltoniano (in questo caso puramente cinetico) alla funzione d'onda associata alla particella:
+\begin{equation}
+    -\frac{\hbar^2}{2m}\nabla^2\psi = \frac{\hbar^2k^2}{2m}\psi = \frac{\hbar^2 (2\pi)^2 }{2mL^2}n^2\psi = E\psi \implies E = \frac{\hbar^2k^2}{2m} = \frac{h^2}{2mL^2}n^2,
+    \label{eq:Eek}
+\end{equation}
+con $k$ e $n$ i moduli rispettivamente dei vettori $\bm{k}$ e $\bm{n}$. Nell'ultimo passaggio si è invocata la definizione della costante di Planck ridotta $\hbar = h/2\pi$. La quantità di moto associata ai corpuscoli si deriva a partire dall'ipotesi di de Broglie:
+\[
+  \bm{p} = \hbar \bm{k} = \frac{h}{L}\bm{n}.
+\]
+Lo spettro energetico è quindi puramente cinetico e discreto, con una separazione quantistica tra i livelli contigui proporzionale a $1/L^2$. 
+Tuttavia, per un cristallo macroscopico (es. $L=\qty{1}{\centi\metre}$), la scala di questa separazione, $h^2/2mL^2$, è \emph{estremamente piccola} ($\approx\qty{e-14}{\eV}$ fra i livelli più bassi), ben al di sotto di ogni altra energia o fluttuazione termica in gioco. 
+Ciò rende lo spettro energetico \emph{quasi-continuo}, rendendo di fatto le proprietà macroscopiche del metallo del tutto insensibili all'esatta scelta delle condizioni al contorno, giustificando, almeno euristicamente, la nostra scelta arbitraria di imporre le condizioni di Born-Kármán.
+
+\paragraph{Fermioni vs Bosoni e lo spazio dei $\bm{k}$.}
+L'impatto di questa quantizzazione diviene fisicamente dirompente quando si considera la statistica delle particelle. A differenza dei bosoni, che allo zero assoluto ($T=0$) collasserebbero tutti nello stato fondamentale a minima energia, gli elettroni sono fermioni dotati di spin semi-intero ($s=1/2$). 
+Per il principio di esclusione di Pauli, due elettroni non possono condividere gli stessi numeri quantici: ogni stato spaziale individuato da $\bm{k}$ può ospitare al massimo due elettroni, differenziati dal solo numero quantico di spin (proiezione $\uparrow$ o $\downarrow$). 
+Di conseguenza, il sistema di $N$ elettroni minimizza la propria energia totale riempiendo progressivamente a coppie i livelli energetici disponibili a partire dal più basso, venendo ``impilati'' fino a raggiungere un limite massimo. 
+
+Nello spazio dei vettori d'onda $\bm{k}$, gli stati permessi dalle condizioni al contorno formano un fittissimo reticolo cubico omogeneo di passo $2\pi/L$ (figura~\ref{fig:kspazio}). 
+Poiché ogni punto di questo reticolo rappresenta una soluzione indipendente, ciascuno stato definisce un ``volume'' elementare pari esattamente a $(2\pi/L)^3=(2\pi)^3/V$. 
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.8]
+  \foreach \i in {-4,...,4}{\foreach \j in {-4,...,4}{\node[puntoR] at (0.6*\i,0.6*\j){};}}
+  \draw[->] (-3.2,0)--(3.4,0) node[right]{$k_x$};
+  \draw[->] (0,-3.2)--(0,3.4) node[above]{$k_y$};
+  \draw[thick,physicsblue] (0,0) circle (2.0);
+  \draw[<->,keygold] (0.6,-0.4)--(1.2,-0.4) node[midway,below]{$\tfrac{2\pi}{L}$};
+  \draw[->,thick,red!70!black] (0,0)--(1.41,1.41) node[midway,above left]{$\bm{k}$};
+\end{tikzpicture}
+\caption{Gli stati permessi nello spazio dei $\bm{k}$ in 2D formano un reticolo discreto di passo $2\pi/L$. Il cerchio (in 3D, la sfera) di Fermi racchiude geometricamente tutti gli stati progressivamente occupati dai fermioni allo zero assoluto ($T=0$).}
+\label{fig:kspazio}
+\end{figure}
+
+\subsection{Densità degli stati}
+Abbiamo barato abbastanza... o quasi :). Drude usava la densità di elettroni per fare i suoi conti: noi \emph{evolviamo} il concetto, raggiungendo l'astrazione della \emph{densità degli stati}. La base teorica di partenza fornita dalla meccanica quantistica (MQ) ci permette infatti addirittura di \emph{contare} quanti stati sono disponibili agli elettroni nel metallo, e quindi indirettamente il numero di elettroni, passando dal principio di esclusione. Una volta ottenute queste informazioni, trovare la densità è un gioco da ragazzi.
+
+La domanda quindi è: \emph{Quanti stati ci sono in una regione dello spazio $\bm{k}$?} Poiché $2\pi/L$ è microscopicamente piccolo, il numero di valori permessi di $\bm{k}$ in una regione di volume $\Omega_k$ è, con eccellente approssimazione, il suo volume diviso per il volume per stato; ogni valore di $\bm{k}$ ospita poi \emph{due} elettroni, con spin opposti, quindi:
+\begin{equation}
+  \#\text{stati totali}= \mathcal{N}_{\Omega_k}= 2\,\frac{\Omega_k}{(2\pi/L)^3}=\frac{2V\Omega_k}{(2\pi)^3}.
+  \label{eq:contastati}
+\end{equation}
+
+Ma su che volumi concentrarci? Dalla relazione di dispersione $E \propto k^2$ trovata in precedenza, sappiamo:
+\[
+  E = \frac{\hbar^2k^2}{2m} = \frac{\hbar^2}{2m}(k_x^2 + k_y^2 + k_z^2).
+\]
+I punti a energia $E$ costante si trovano pertanto su una sfera di raggio $k=\sqrt{2mE}/\hbar$ nello spazio dei vettori $\bm{k}$. Ha senso quindi concentrarsi su regioni a simmetria sferica.
+
+\subsubsection{Conteggio in un guscio sferico}
+Sia allora $\Omega_k$ una sfera centrata nell'origine dello spazio $\bm{k}$ di raggio $k$. Il numero di stati contenuti entro il suo volume è:
+\[
+  \mathcal{N}(k) = \frac{2V}{(2\pi)^3} \underbrace{\frac{4}{3}\pi k^3}_{\Omega_k} = \frac{Vk^3}{3\pi^2}.
+\]
+La densità degli stati disponibili si può allora trovare come \emph{differenza} del numero degli stati compresi entro due sfere concentriche di raggio rispettivamente $k+\dd k$ e $k$:
+\[
+  \mathcal{N}(k+\dd k) - \mathcal{N}(k) = \pdv{\mathcal{N}}{k} \dd{k} = \underbrace{\frac{V}{\pi^2}k^2}_{g(k)} \dd{k} 
+\]
+con la funzione:
+\begin{equation}
+  g(k) = \frac{V}{\pi^2}k^2
+\end{equation}
+detta \emph{funzione di densità degli stati nello spazio $k$}. Per ottenere la sua espressione più diffusa e convenzionale, la si scrive in dipendenza dell'energia della particella. Mimiamo la definizione di $g(k)$, spostando la dipendenza nell'energia e si ottiene:
+\[
+  g(E)\dd E = \mathcal{N}(E+\dd E) - \mathcal{N}(E) = \pdv{\mathcal{N}}{E} \dd{E} = \pdv{\mathcal{N}}{k}\pdv{k}{E} \dd{E} = g(k)\pdv{k}{E} \dd{E} \implies g(E) = g(k)\pdv{k}{E}.
+\]
+Si noti che $g(E)\dd E = g(k) \dd k$ corrisponde a richiedere che il numero degli stati sia lo stesso se calcolato a partire da una piccola variazione di energia $\dd E$ oppure del vettore d'onda $\dd k$. Dalla \eqref{eq:Eek}, invertita per trovare $k = \sqrt{2mE}/\hbar \propto E^{1/2}$, abbiamo:
+\begin{equation}
+    g(E) = \frac{V}{\pi^2} \frac{2mE}{\hbar^2} \pdv{}{E}  \left( \frac{\sqrt{2mE}}{\hbar} \right) = \frac{V}{\pi^2} \frac{2mE}{\hbar^2} \frac{1}{2} \sqrt{\frac{2m}{\hbar^2 E}} = \frac{V}{2\pi^2}\left(\frac{2m}{\hbar^2} \right)^{3/2}\sqrt{E}.
+    \label{eq:g(E)}
+\end{equation}
+
+\begin{concettochiave}{Densità degli stati e dimensionalità}
+  \noindent
+In un gas di elettroni liberi in $d$ dimensioni, la densità degli stati cresce come $g(E)\propto E^{(d-2)/2}$. In tre dimensioni, $g(E)\propto E^{1/2}$ \eqref{eq:g(E)}, \emph{costante} in 2D, $\propto E^{-1/2}$ in 1D. Questo andamento, che deriva solo dalla geometria dello spazio $\bm{k}$, determina le proprietà dei sistemi a bassa dimensionalità (pozzi quantici, fili).
+\end{concettochiave}
+
+\subsection{Energia e vettore d'onda di Fermi}
+Lo stato fondamentale di un sistema si ottiene imponendo $T = \SI{0}{\kelvin}$ e traendo le conseguenti considerazioni fisiche. Allo zero assoluto, qualsiasi sistema è al minimo della sua energia: gli $N$ elettroni del metallo occupano i livelli energetici a partire dal più basso $E = 0$ sino a un massimo $E_F$ detto \textbf{energia di Fermi}, e tutti i livelli al di sopra restano vuoti. Dalla \eqref{eq:g(E)}, scriviamo:
+\begin{equation}
+    N=\int_0^{E_F}g(E)\dd E=\frac{V}{3\pi^2}\Bigl(\frac{2mE_F}{\hbar^2}\Bigr)^{3/2}.
+    \label{eq:N_tot}
+\end{equation}
+Risolvendo, e introducendo la densità $n=N/V$,
+\begin{equation}
+  E_F=\frac{\hbar^2}{2m}(3\pi^2n)^{2/3}=\frac{\hbar^2k_F^2}{2m},\qquad
+  k_F=(3\pi^2n)^{1/3},
+  \label{eq:EF}
+\end{equation}
+con $k_F$ detto \emph{vettore d'onda di Fermi}. Ancora, si definiscono anche la \emph{velocità di Fermi} $v_F$ e la \emph{temperatura di Fermi} $T_F$ come:
+\[
+  v_F = \frac{p_F}{m} = \frac{\hbar k_F}{m} = \frac{\hbar}{m} (3\pi^2n)^{1/3}, \qquad T_F = \frac{E_F}{k_B} = \frac{\hbar^2}{2mk_B}(3\pi^2n)^{2/3}.
+\]
+Gli stati occupati allo zero assoluto, quindi, sono quelli \emph{all'interno della sfera di Fermi} di raggio $k_F$; la sua superficie, detta \emph{superficie di Fermi}, separa gli stati occupati da quelli liberi. La densità degli stati a $E_F$ è, dalla \eqref{eq:g(E)} e dalla \eqref{eq:EF},
+\begin{equation}
+  g(E_F)=\frac{3N}{2E_F}.
+  \label{eq:gEF}
+\end{equation}
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lcccccc}
+\toprule
+Metallo & $z$ & $n\ [\qty{e28}{\per\cubic\metre}]$ & $k_F\ [\si{\per\angstrom}]$ & $E_F\ [\si{\eV}]$ & $T_F\ [\qty{e4}{\kelvin}]$ & $v_F\ [\qty{e6}{\metre\per\second}]$\\
+\midrule
+Li & 1 & 4.70 & 1.12 & 4.7 & 5.5 & 1.29\\
+Na & 1 & 2.65 & 0.92 & 3.2 & 3.8 & 1.07\\
+K  & 1 & 1.40 & 0.75 & 2.1 & 2.5 & 0.86\\
+Rb & 1 & 1.15 & 0.70 & 1.9 & 2.2 & 0.81\\
+Cs & 1 & 0.91 & 0.65 & 1.6 & 1.8 & 0.75\\
+Cu & 1 & 8.47 & 1.36 & 7.0 & 8.2 & 1.57\\
+Ag & 1 & 5.86 & 1.20 & 5.5 & 6.4 & 1.39\\
+Au & 1 & 5.90 & 1.20 & 5.5 & 6.4 & 1.39\\
+Be & 2 & 24.7 & 1.94 & 14.4 & 16.7 & 2.25\\
+Mg & 2 & 8.61 & 1.37 & 7.1 & 8.3 & 1.58\\
+Al & 3 & 18.1 & 1.75 & 11.7 & 13.5 & 2.03\\
+\bottomrule
+\end{tabular}
+\caption{Grandezze di Fermi calcolate dal modello a elettroni liberi con la \eqref{eq:EF}, con $n=z\,n_{\mathrm{at}}$ (densità da Kittel; le slide riportano gli stessi valori arrotondati).}
+\end{table}
+
+Sono questi gli ordini di grandezza da tenere a mente: $E_F\sim\qty{2}{\eV}$--$\qty{12}{\eV}$, $T_F\sim10^4$--$10^5\,\mathrm{K}$, $v_F\sim10^6\,\mathrm{m/s}$, ossia qualche per mille della velocità della luce. 
+
+\paragraph{Esempio: l'energia di Fermi dell'alluminio.} Il calcolo parte sempre dalla densità di massa, che va trasformata in densità di elettroni. L'alluminio ha $\rho=\qty{2.69e3}{\kilo\gram\per\cubic\metre}$ e massa molare $\qty{27}{\gram\per\mole}$, quindi
+\[
+  n_{\mathrm{at}}=\frac{\rho}{M}N_A=\frac{\qty{2.69e3}{\kilo\gram\per\cubic\metre}}{\qty{0.027}{\kilo\gram\per\mole}}\cdot\qty{6.02e23}{\per\mole}\simeq\qty{6.0e28}{\per\cubic\metre}.
+\]
+Con $z=3$ elettroni di valenza per atomo, $n=3n_{\mathrm{at}}\simeq\qty{1.8e29}{\per\cubic\metre}$, e dalla \eqref{eq:EF}
+\[
+  E_F=\frac{\hbar^2}{2m}(3\pi^2n)^{2/3}=\frac{h^2}{2m}\Bigl(\frac{3n}{8\pi}\Bigr)^{2/3}\simeq\qty{1.87e-18}{\joule}\simeq\qty{11.7}{\eV}.
+\]
+(Le due forme coincidono perché $\hbar^2(3\pi^2)^{2/3}=h^2(3/8\pi)^{2/3}$: è la forma usata nelle slide.)
+
+\begin{concettochiave}{Il principio di Pauli e la degenerazione del gas}
+\noindent
+In un gas ideale classico, allo zero assoluto ($T=\qty{0}{\kelvin}$) l'energia cinetica si annulla e tutte le particelle sono a riposo. In un gas di fermioni, al contrario, il principio di esclusione di Pauli costringe gli elettroni a occupare stati a energia via via crescente, dotando il sistema di particelle con energie fino a $E_F$ e velocità dell'ordine di $v_F \sim \qty{e6}{\metre\per\second}$ persino a $T=\qty{0}{\kelvin}$.
+
+Per infondere classicamente questa enorme energia cinetica quantistica, occorrerebbe riscaldare il gas fino alla temperatura di Fermi $T_F \sim \qty{e4}{\kelvin}$. 
+Poiché a temperatura ambiente l'energia di agitazione termica ($k_BT \approx \qty{26}{\milli\eV}$) è un'increspatura irrisoria rispetto a $E_F$ (meno dell'$\qty{1}{\percent}$), il gas di elettroni in un metallo si definisce \emph{fortemente degenere}: si comporta essenzialmente come un fluido quantistico rigido, quasi del tutto insensibile alle fluttuazioni termiche, per tutto l'intervallo di temperature in cui il materiale rimane allo stato solido. 
+Il recupero del limite classico di Maxwell-Boltzmann si verificherebbe matematicamente solo a temperature estreme $T \gg T_F$.
+\end{concettochiave}
+
+\subsection{Energia totale e pressione}
+Continuiamo calcolando l'energia totale del gas di elettroni allo zero assoluto. Per farlo, è sufficiente sommare i contributi energetici legati a ogni stato occupato:
+\[
+  U_0=\int_0^{E_F}Eg(E)\dd E=\frac{V}{2\pi^2}\Bigl(\frac{2m}{\hbar^2}\Bigr)^{3/2}\frac25E_F^{5/2}=\frac35NE_F,
+\]
+dove si è usata la \eqref{eq:N_tot} per riconoscere il numero totale di particelle $N$. L'energia cinetica media per elettrone a $T=\qty{0}{\kelvin}$ è dunque $\langle \varepsilon \rangle = U_0/N = \tfrac35E_F$. 
+Per un elettrone libero nell'argento ($E_F \approx \qty{5.5}{\eV}$), questa energia vale circa $\qty{3.3}{\eV}$. È un valore enorme: ben due ordini di grandezza più grande dell'energia cinetica media classica ($\tfrac32k_BT\approx\qty{39}{\milli\eV}$) di una molecola di gas a temperatura ambiente, a conferma della natura fortemente degenere del sistema.
+
+\paragraph{Pressione del gas di Fermi.}
+Per un gas non relativistico di particelle libere, qualunque sia la statistica, vale $U = \frac{3}{2}PV$. Ne segue subito
+\[
+  P_0=\frac23\frac{U_0}{V}=\frac23\cdot\frac35\,nE_F=\frac25\,nE_F .
+\]
+Lo stesso risultato si ottiene dalla termodinamica: a $T=0$ l'entropia è nulla e fissa, quindi $P=-(\partial U/\partial V)_S$. Poiché $E_F\propto V^{-2/3}$ a $N$ fisso, l'energia interna scala come $U_0=\alpha V^{-2/3}$ e
+\[
+  P_0=-\frac{\partial U_0}{\partial V}=\frac23 \alpha V^{-5/3} = \frac23\frac{U_0}{V}.
+\]
+Il segno meno riflette il fatto che comprimere il campione costringe gli elettroni a stare più vicini, alzando $E_F$ e quindi l'energia: il gas risponde con una pressione positiva che si oppone alla compressione. Si tratta di una formidabile \emph{pressione di degenerazione} (o pressione di Pauli). Sostituendo i valori tipici dell'argento ($n=\qty{5.9e28}{\per\cubic\metre}$, $T_F=\qty{6.5e4}{\kelvin}$), si ottiene una pressione spaventosa: $P\approx\qty{2.1e10}{\pascal}\approx 2.1\times10^5\,\mathrm{atm}$. 
+
+Da questa deriva la resistenza meccanica del metallo alla compressione, quantificata dal \emph{modulo di compressibilità} $B = -V\,\partial P/\partial V$. Essendo $P \propto V^{-5/3}$, si ricava $B=\tfrac53P=\tfrac23nE_F$. Per il rame, la stima teorica dà $B \approx\qty{64}{\giga\pascal}$, dello stesso ordine di grandezza del valore misurato sperimentalmente ($\qty{137}{\giga\pascal}$). La pressione di Pauli costituisce quindi una parte consistente di ciò che conferisce rigidità a un metallo.
+
+Attenzione a non confondere questa pressione con la barriera di potenziale superficiale. Nel modello a elettroni liberi il volume del campione è fissato dall'equilibrio fra la pressione cinetica del gas e l'attrazione coulombiana fra gli elettroni e il fondo di ioni positivi (che qui non trattiamo esplicitamente). La barriera superficiale riguarda invece l'energia di un elettrone rispetto al vuoto: la \emph{funzione di lavoro} $W$, dell'ordine di alcuni $\si{\eV}$ (misurabile, ad esempio, tramite l'effetto fotoelettrico con luce UV), è la differenza fra la profondità della buca e l'energia di Fermi, cioè l'energia minima necessaria per estrarre un elettrone dal livello di Fermi.
+
+\section{Il gas di Fermi a temperatura finita}
+Sino ad ora ci siamo concentrati sull'analizzare cosa succede ad un gas di elettroni rigorosamente mantenuto a temperatura $T = \SI{0}{\kelvin}$. Per poter produrre un modello che permetta però di descrivere una \emph{realtà} fisica, è necessario potersi muovere a temperature superiori allo zero. Sono Fermi e Dirac (1926) ad essere arrivati, indipendentemente, alla stessa soluzione per la descrizione della probabilità di occupazione di uno stato quantistico di un sistema a temperature diverse dallo zero.   
+
+\subsection{Quale distribuzione all'equilibrio?}
+A $T>0$ il gas di elettroni scambia continuamente energia con le vibrazioni del reticolo (sono proprio le collisioni a garantire l'equilibrio termico). Non c'è alcuna ragione perché gli elettroni restino nella configurazione di $T=0$, ma neppure perché si distribuiscano in modo arbitrario: all'equilibrio, a temperatura $T$, volume $V$ e numero di elettroni $N$ fissati, il sistema si trova nella distribuzione dei suoi elettroni negli stati disponibili che \emph{minimizza l'energia libera} $F=U-TS$. È il risultato di un compromesso: l'energia $U$ vorrebbe tutti gli elettroni negli stati più bassi (ordine), l'entropia $S$ vorrebbe il maggior numero possibile di modi di distribuirli (disordine), e la temperatura $T$ stabilisce il peso relativo dei due. Per calcolare $S$ dobbiamo contare le possibili distribuzioni.
+
+\paragraph{Assunzioni teoriche.}
+Dette $g(E)$ e $\nu(E)$ rispettivamente la \textit{densità degli stati disponibili} (spin compreso) e la \textit{densità degli stati occupati} all'energia $E$, deve in generale valere:
+\begin{itemize}
+\item $g(E) \geq \nu(E)$: il principio di esclusione di Pauli garantisce che non possono esistere più elettroni che condividono lo stesso stato quantistico;
+\item il numero totale di elettroni è dato da: 
+\[\mathcal{N}_e = \int \nu(E) \dd{E};\]
+\item l'energia totale del sistema è
+\[
+E_{\text{tot}} = \int E\, \nu(E) \dd{E}.
+\]
+\end{itemize}
+
+\subsubsection{Analisi combinatoria}
+Suddividiamo l'asse delle energie in intervalli $[E_i, E_i + \dd{E}]$ e siano $g_i = g(E_i)\dd E$ il numero di stati disponibili e $\nu_i$ il numero di stati occupati nell'intervallo $i$-esimo. Il numero $W_i$ di modi di sistemare gli elettroni negli stati disponibili è dato dal coefficiente binomiale\footnote{Si sta essenzialmente risolvendo il problema del sistemare $\nu_i$ palline \textit{indistinguibili} in $g_i$ scatole, con al più una pallina per scatola (esclusione di Pauli: lo spin è già contato in $g_i$).}:  
+\[
+W_i = 
+    \begin{pmatrix}
+    g_i \\
+    \nu_i
+    \end{pmatrix}
+    = \frac{g_i!}{\nu_i!(g_i-\nu_i)!}.
+\]
+La totalità delle realizzabili sistemazioni elettrone--stato disponibile è ottenuta dal prodotto delle singole $W_i$, essendo indipendenti le une dalle altre: 
+\[
+W = \prod_i W_i.
+\]
+
+\subsubsection{L'entropia}
+Non esiste un modo univoco per definire l'entropia, l'unica costante è che rappresenta il ``grado di disordine'' del sistema. In questo senso, è legata al numero $W$ di microstati realizzabili da un sistema: se $W = 1$, il sistema può trovarsi esclusivamente in un singolo stato e il ``disordine è nullo''. 
+
+Boltzmann ipotizzò dunque che l'entropia $S$ di un sistema sia proporzionale al logaritmo\footnote{Il logaritmo garantisce la nullità nel caso di argomento unitario, e rende l'entropia additiva per sistemi indipendenti.} del numero di microstati compatibili con il macrostato considerato:
+\[
+S = k_B \ln( W),
+\]
+con $k_B$ la costante di Boltzmann.
+
+\subsubsection{Minimizzazione dell'energia libera}
+L'energia libera, in funzione delle popolazioni $\nu_i$, è quindi
+\[
+F = U - TS = \sum_i \nu_i E_i - k_BT\sum_i \ln W_i = \sum_i \underbrace{\bigl[\nu_iE_i- k_BT\ln W_i\bigr]}_{\mathcal{F}_i(\nu_i)}.
+\]
+Il minimo di $F$ va cercato \emph{a numero totale di elettroni fissato}, cioè sotto il vincolo $\sum_i \nu_i = N$: ogni variazione ammessa soddisfa $\sum_i\dd\nu_i=0$. Il metodo dei moltiplicatori di Lagrange impone che esista una costante $\mu$ tale che
+\[
+  \dd F=\sum_i \pdv{\mathcal{F}_i}{\nu_i}\dd\nu_i = \mu \sum_i \dd \nu_i \quad\text{per ogni $\dd\nu_i$} \implies \pdv{\mathcal{F}_i}{\nu_i} = \mu\quad\forall i.
+\]
+La costante $\mu$ prende il nome di \textit{potenziale chimico}: è l'energia che costa aggiungere un elettrone al sistema, $\mu=(\partial F/\partial N)_{T,V}$. Esplicitando la derivata:
+\[
+\begin{aligned}
+    \mu &= \pdv{}{\nu_i} \left\{ \nu_i E_i- k_B T \left[ \ln(g_i!) - \ln(\nu_i!) - \ln((g_i-\nu_i)!) \right] \right\}.
+\end{aligned}
+\]
+Sfruttando l'approssimazione asintotica di Stirling\footnote{Valida in questi casi essendo $\nu_i$ e $g_i$ molto grandi: lo spettro è quasi-continuo e ogni intervallo $\dd E$ contiene moltissimi stati.} $\ln(n!) \approx n\ln(n) - n$ si ottiene:
+\[
+\begin{aligned}
+    \mu &= \pdv{}{\nu_i} \left\{\nu_i E_i - k_B T \left[ g_i\ln(g_i)- \nu_i\ln(\nu_i) - (g_i-\nu_i)\ln(g_i-\nu_i) \right]  \right\} \\
+     &= E_i - k_B T[ -\ln(\nu_i) - 1 + \ln(g_i-\nu_i) + 1]  \\
+     &=  E_i - k_B T \ln\left(\frac{g_i-\nu_i}{\nu_i}\right).
+\end{aligned}
+\]
+Detta $f = \nu_i/g_i$ la probabilità media che uno stato all'energia $E_i$ sia occupato da un elettrone (rapporto del numero di stati occupati a fronte di quelli disponibili), si ottiene la \textit{distribuzione di Fermi-Dirac}:
+\begin{equation}
+    \frac{E_i-\mu}{k_BT} = \ln\left( \frac{1}{f}-1 \right) \implies 
+    f(E) =\frac{1}{e^{(E-\mu)/k_BT}+1}.
+\label{eq:fermidirac}
+\end{equation}
+
+\subsection{La distribuzione di Fermi--Dirac}
+A temperatura $T$, quindi, la probabilità che uno stato a energia $E$ sia occupato è dettata dalla distribuzione di Fermi--Dirac \eqref{eq:fermidirac}, in cui il \emph{potenziale chimico} $\mu$ è fissato dalla condizione che il numero totale di elettroni sia $N$:
+\begin{equation}
+  N=\int_0^\infty g(E)\,f(E)\dd E .
+  \label{eq:Nmu}
+\end{equation}
+Nel limite $T\to0$ l'esponente $(E-\mu)/k_BT$ tende a $-\infty$ per $E<\mu$ (e quindi $f\to1$) e a $+\infty$ per $E>\mu$ (e quindi $f\to0$): $f$ diventa un gradino. Per recuperare la \eqref{eq:N_tot}, il gradino deve cadere esattamente in $E_F$, dunque $\mu(T=0)=E_F$. A temperature diverse da zero $\mu$ si discosta (poco) da $E_F$, come vedremo. Le proprietà fondamentali sono:
+\begin{itemize}
+  \item $f(E=\mu) = \tfrac12$ a ogni $T$;
+  \item per $E-\mu\gg k_BT$, $f\simeq e^{-(E-\mu)/k_BT}$: è la distribuzione classica di Maxwell--Boltzmann (\emph{solo} nella coda ad alta energia; vicino a $\mu$, dove $f\sim\tfrac12$, non vale);
+  \item per $\mu-E\gg k_BT$, $f\simeq1-e^{(E-\mu)/k_BT}$: gli stati sono quasi tutti pieni;
+  \item la transizione fra $f\simeq1$ e $f\simeq0$ avviene su un intervallo di energia $\sim\pm3k_BT$ attorno a $\mu$ (figura~\ref{fig:FD}).
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.48\textwidth,height=5.3cm,xlabel={$E/E_F$},ylabel={$f(E)$},xmin=0,xmax=2,ymin=0,ymax=1.15,
+  legend style={font=\scriptsize,at={(0.97,0.97)},anchor=north east},domain=0:2,samples=200]
+\addplot[dashed,black,domain=0:1]{1};
+\addplot[dashed,black] coordinates{(1,1)(1,0)};
+\addplot[thick,physicsblue]{1/(1+exp((x-1)/0.05))};
+\addplot[thick,keygold]{1/(1+exp((x-1)/0.15))};
+\legend{,,$k_BT=0.05E_F$,$k_BT=0.15E_F$}
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.48\textwidth,height=5.3cm,xlabel={$E/E_F$},ylabel={$g(E)f(E)$ (u.a.)},xmin=0,xmax=2,ymin=0,ymax=1.5,
+  legend style={font=\scriptsize,at={(0.97,0.97)},anchor=north east},domain=0:2,samples=200]
+\addplot[gray,dotted]{sqrt(x)};
+\addplot[dashed,black,domain=0:1]{sqrt(x)};
+\addplot[dashed,black] coordinates{(1,1)(1,0)};
+\addplot[thick,keygold]{sqrt(x)/(1+exp((x-1)/0.1))};
+\legend{$g(E)$,$T=0$,,$k_BT=0.1E_F$}
+\end{axis}
+\end{tikzpicture}
+\caption{A sinistra, la funzione di Fermi--Dirac a due temperature: il gradino si arrotonda in una fascia di larghezza $\sim k_BT$ attorno a $E_F$. A destra, la distribuzione degli elettroni $g(E)f(E)$: solo gli elettroni nella fascia vicina a $E_F$ cambiano energia rispetto a $T=0$. Per i metalli reali, $k_BT/E_F\sim\qty{e-2}{}$: il gradino è molto più netto di quanto qui raffigurato.}
+\label{fig:FD}
+\end{figure}
+
+\subsection{Lo sviluppo di Sommerfeld}
+
+Per calcolare grandezze macroscopiche come l'energia interna o il numero di particelle a $T>0$ a partire da $f(E)$, occorre risolvere integrali della forma $\int_0^\infty H(E)f(E)\dd E$. Poiché, come osservato in precedenza, per i metalli l'energia termica è sempre molto più piccola di $E_F$ e vale quindi sempre la condizione di forte degenerazione $k_BT\ll E_F$, la funzione $-\partial f(E)/\partial E$ è fortissimamente ``piccata'' attorno al potenziale chimico\footnote{Per \emph{piccata} (termine di reminiscenza inglese) si intende \emph{concentrata, con un picco in}. Se si esegue la derivata di $f(E)$ rispetto all'energia, infatti, si ottiene una funzione che degenera nella delta di Dirac $\delta(E-E_F)$ per $T \to 0$.}. 
+
+Questo permette di approssimare gli integrali tramite uno sviluppo in serie di potenze del piccolo parametro adimensionale $(k_BT/E_F)$, noto come \emph{sviluppo di Sommerfeld}, i cui risultati al secondo ordine forniscono le fondamentali correzioni termiche per il potenziale chimico e l'energia interna del gas che mancavano a Drude. 
+
+Iniziamo dal capire come fare lo sviluppo.
+
+\begin{lemma}[Sviluppo di Sommerfeld]\label{lem:sommerfeld}
+Sia $H(E)$ una funzione regolare nell'intorno di $\mu$ e a crescita al più polinomiale per $E\to\infty$. Nel limite di forte degenerazione $k_BT\ll\mu$, vale l'espansione asintotica:
+\begin{equation}
+  \int_0^\infty H(E)\,f(E)\dd E=\int_0^\mu H(E)\dd E+\frac{\pi^2}{6}(k_BT)^2H'(\mu)+O\bigl((k_BT/\mu)^4\bigr).
+  \label{eq:sommerfeld}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Definiamo la funzione primitiva $K(E)=\int_0^E H(E')\dd E'$, cosicché $K'(E)=H(E)$ e $K(0)=0$. Risolviamo l'integrale di partenza applicando l'integrazione per parti:
+\[
+  \int_0^\infty H(E)f(E)\dd E = \Bigl[ K(E)f(E) \Bigr]_0^\infty - \int_0^\infty K(E)\,\Bigl(\frac{\partial f}{\partial E}\Bigr)\dd E.
+\]
+Il termine al contorno si annulla identicamente: nel limite inferiore poiché $K(0)=0$ per costruzione (non serve quindi alcuna ipotesi su $H(0)$), e all'infinito poiché la distribuzione di Fermi-Dirac $f(E)$ decade esponenzialmente, annullando qualsiasi crescita polinomiale di $K(E)$. L'integrale si riduce quindi a:
+\[
+  \int_0^\infty K(E)\,\Bigl(-\frac{\partial f}{\partial E}\Bigr)\dd E.
+\]
+Introduciamo la variabile adimensionale $x = (E-\mu)/k_BT$, da cui $E = \mu + k_BT x$ e $\dd E = k_BT \dd x$. Valutiamo esplicitamente la derivata della distribuzione cambiata di segno:
+\[
+  -\frac{\partial f}{\partial E} = -\frac{\partial}{\partial E} \left( \frac{1}{e^{(E-\mu)/k_BT}+1} \right) = \frac{1}{k_BT}\frac{e^x}{(e^x+1)^2}.
+\]
+Sostituendo nell'integrale, il fattore $1/k_BT$ elide il $k_BT$ del differenziale:
+\[
+  \int_{-\mu/k_BT}^\infty K(\mu + k_BT x) \frac{e^x}{(e^x+1)^2} \dd x.
+\]
+Poiché la funzione peso $e^x/(e^x+1)^2$ è rigorosamente pari, centrata in $x=0$ (ovvero $E=\mu$) e decade rapidamente a zero per $|x| \gtrsim 5$, il grosso del contributo proviene da una fascia strettissima attorno al potenziale chimico. Essendo $\mu \gg k_BT$, il limite di integrazione inferiore $-\mu/k_BT$ tende a $-\infty$. Estendere l'integrale su tutto l'asse reale da $-\infty$ a $+\infty$ introduce un errore solo dell'ordine di $e^{-\mu/k_BT}$, del tutto trascurabile. 
+
+Possiamo ora sviluppare $K(E)$ in serie di Taylor nell'intorno di $E=\mu$ (cioè per $x=0$):
+\[
+  K(\mu + k_BT x) = K(\mu) + K'(\mu)(k_BT x) + \frac{1}{2}K''(\mu)(k_BT x)^2 + \dots
+\]
+Ricordando che $K(\mu) = \int_0^\mu H(E)\dd E$, che $K'(\mu) = H(\mu)$ e $K''(\mu) = H'(\mu)$, sostituiamo la serie nell'integrale e separiamo i termini:
+\[
+  \int_{-\infty}^\infty \left[ \int_0^\mu H(E)\dd E + H(\mu)k_BT x + \frac{1}{2}H'(\mu)(k_BT)^2 x^2 + \dots \right] \frac{e^x}{(e^x+1)^2} \dd x.
+\]
+Valutiamo i singoli contributi sfruttando le simmetrie:
+\begin{enumerate}
+    \item \textbf{Ordine zero:} Il primo termine è una costante rispetto a $x$. Poiché la funzione peso è normalizzata ($\int_{-\infty}^\infty \frac{e^x}{(e^x+1)^2} \dd x = 1$), restituisce esattamente $\int_0^\mu H(E)\dd E$.
+    \item \textbf{Ordine uno (e termini dispari):} L'integrando $x \frac{e^x}{(e^x+1)^2}$ è il prodotto di una funzione dispari ($x$) per una pari. Integrato su un dominio simmetrico ($-\infty, +\infty$), il contributo è rigorosamente nullo. Questo vale per tutte le potenze dispari di $x$.
+    \item \textbf{Ordine due:} Il contributo non nullo successivo è $\frac{1}{2}H'(\mu)(k_BT)^2 \int_{-\infty}^\infty x^2 \frac{e^x}{(e^x+1)^2} \dd x$. Come dimostrato nel riquadro dedicato all'integrale di Fermi, l'integrale definito vale $\pi^2/3$. Moltiplicando per il prefattore $1/2$, si ottiene esattamente il termine correttivo $\frac{\pi^2}{6}(k_BT)^2H'(\mu)$.
+\end{enumerate}
+Trattandosi di una serie in cui sopravvivono solo le potenze pari, il termine di errore successivo coinvolge $x^4$, risultando di ordine $O((k_BT/\mu)^4)$. (Si tratta di una serie asintotica e non convergente, ma per $k_BT\ll\mu$ i primi termini forniscono un'approssimazione eccellente.)
+\end{proof}
+
+\begin{pillola}{L'integrale di Fermi}
+  \noindent
+Per $x>0$ vale $\dfrac{e^x}{(e^x+1)^2}=\dfrac{e^{-x}}{(1+e^{-x})^2}=\sum_{n\ge1}(-1)^{n+1}n\,e^{-nx}$. Poiché $\int_0^\infty x^2e^{-nx}\dd x=2/n^3$,
+\[
+  \int_0^\infty\frac{x^2e^x}{(e^x+1)^2}\dd x=2\sum_{n\ge1}\frac{(-1)^{n+1}}{n^2}=2\cdot\frac{\pi^2}{12}=\frac{\pi^2}{6},
+\]
+e per la parità dell'integrando, $\int_{-\infty}^{\infty}=\pi^2/3$.
+\end{pillola}
+
+\subsubsection{Applicazioni dello sviluppo}
+Come promesso, seguono alcune fondamentali applicazioni dello sviluppo di Sommerfeld appena analizzato che ci permettono di corroborare molte delle nostre assunzioni fatte sinora. In tutte useremo $g(E)=C\sqrt E$ con $C=\frac{V}{2\pi^2}\bigl(\frac{2m}{\hbar^2}\bigr)^{3/2}$, per cui $N=\tfrac23CE_F^{3/2}$.
+
+\paragraph{Potenziale chimico.} 
+Applichiamo il lemma all'equazione del numero di particelle \eqref{eq:Nmu} con $H=g$, per cui $\int_0^\mu g\dd E=\tfrac23C\mu^{3/2}$ e $H'(\mu)=\tfrac12C\mu^{-1/2}$:
+\[
+  N=\frac23C\mu^{3/2}+\frac{\pi^2}{12}(k_BT)^2C\mu^{-1/2}=\frac23C\mu^{3/2}\Bigl[1+\frac{\pi^2}{8}\Bigl(\frac{k_BT}{\mu}\Bigr)^2\Bigr].
+\]
+Uguagliando a $N=\tfrac23CE_F^{3/2}$ e invertendo, al secondo ordine:
+\begin{equation}
+  \mu(T) = E_F\left[1-\frac{\pi^2}{12}\left(\frac{k_BT}{E_F}\right)^2 - \frac{\pi^4}{80}\left(\frac{k_BT}{E_F}\right)^4 + \dots\right] \approx E_F\left[1-\frac{\pi^2}{12}\left(\frac{k_BT}{E_F}\right)^2\right]. 
+  \label{eq:muT}
+\end{equation}
+A temperatura ambiente, il termine correttivo $(k_BT/E_F)^2$ vale circa $10^{-4}$--$10^{-5}$: per i metalli, l'approssimazione $\mu\simeq E_F$ è eccellente per quasi tutti gli scopi pratici. L'abbassamento di $\mu$ diventerà invece un fattore cruciale nello studio dei semiconduttori, dove il rapporto termico non è trascurabile.
+
+\begin{approfondimento}{Il potenziale chimico su tutto l'intervallo di temperature}
+La \eqref{eq:muT} vale solo nel regime degenere $T\ll T_F$. Nel regime opposto, $T\gg T_F$, gli stati sono quasi tutti vuoti ($f\ll1$ per ogni $E\geq0$): ciò richiede $e^{(E-\mu)/k_BT}\gg1$ anche per $E=0$, cioè $\mu<0$ e $|\mu|\gg k_BT$. La Fermi--Dirac si riduce allora alla Maxwell--Boltzmann, $f\simeq e^{(\mu-E)/k_BT}$, e la condizione \eqref{eq:Nmu} diventa un integrale gaussiano:
+\[
+  n=\frac{1}{V}\int_0^\infty g(E)\,e^{(\mu-E)/k_BT}\dd E=2\left(\frac{mk_BT}{2\pi\hbar^2}\right)^{3/2}e^{\mu/k_BT}
+  \;\Longrightarrow\;
+  \mu=-k_BT\ln\!\left[\frac{2}{n}\left(\frac{2\pi mk_BT}{h^2}\right)^{3/2}\right].
+\]
+È il potenziale chimico del gas ideale classico (nelle slide compare senza il fattore $2$ dello spin, che sposta $\mu$ solo di $k_BT\ln2$). Esprimendo $n$ tramite $T_F$ con la \eqref{eq:EF}, l'argomento del logaritmo diventa $\frac{3\sqrt\pi}{4}(T/T_F)^{3/2}$, e quindi
+\[
+  \mu\simeq-k_BT\ln\!\left[\frac{3\sqrt\pi}{4}\Bigl(\frac{T}{T_F}\Bigr)^{3/2}\right]\qquad(T\gg T_F),
+\]
+negativo e decrescente come $-T\ln T$.
+
+Il quadro completo è quindi questo: $\mu$ parte da $E_F$ a $T=0$, cala lentamente (quadraticamente) finché $T\ll T_F$, si annulla a $T\simeq0.99\,T_F$ (valore che si ottiene risolvendo numericamente la \eqref{eq:Nmu} con $\mu=0$) e poi diventa sempre più negativo, raccordandosi con il comportamento classico. La temperatura di Fermi segna quindi davvero il confine fra gas \emph{quantistico} ($\mu>0$, stati bassi pieni) e gas \emph{classico} ($\mu<0$, tutti gli stati poco occupati). Per un metallo $T_F\sim10^4$--$\qty{e5}{\kelvin}$ e il regime classico non è mai raggiunto; nei semiconduttori, dove la densità dei portatori è molto più bassa, è invece il regime ordinario.
+\end{approfondimento}
+
+\paragraph{Energia interna.} 
+Applichiamo lo stesso sviluppo a $U = \int_0^\infty E g(E) f(E) \dd E$, con $H=Eg=CE^{3/2}$, per cui $\int_0^\mu H\dd E=\tfrac25C\mu^{5/2}$ e $H'(\mu)=\tfrac32C\mu^{1/2}$:
+\[
+  U=\tfrac25C\mu^{5/2}\Bigl[1+\frac{5\pi^2}{8}\Bigl(\frac{k_BT}{\mu}\Bigr)^2\Bigr]\simeq\tfrac25CE_F^{5/2}\Bigl[1-\frac{5\pi^2}{24}\Bigl(\frac{k_BT}{E_F}\Bigr)^2\Bigr]\Bigl[1+\frac{5\pi^2}{8}\Bigl(\frac{k_BT}{E_F}\Bigr)^2\Bigr],
+\]
+dove si è usata la \eqref{eq:muT} per esprimere $\mu^{5/2}$. Poiché $\tfrac25CE_F^{5/2}=\tfrac35NE_F$, si ottiene l'energia interna corretta per le fluttuazioni termiche: 
+\begin{equation}
+  U \approx \frac35NE_F\left[1+\frac{5\pi^2}{12}\left(\frac{k_BT}{E_F}\right)^2 - \frac{\pi^4}{16}\left(\frac{k_BT}{E_F}\right)^4 + \dots \right]. 
+  \label{eq:UT}
+\end{equation}
+La dipendenza dalla temperatura, in ogni caso, è pressoché trascurabile. Al secondo ordine, approssimando a denominatore $U \approx U_0 = \tfrac{3}{5}NE_F$, la sensibilità termica relativa è data da:
+\[
+  \frac{T}{U}\pdv{U}{T} \approx \frac{T}{U_0} \left[ U_0 \frac{5\pi^2}{12} \frac{2 k_B^2 T}{E_F^2} \right] = \frac{5\pi^2}{6}\left(\frac{k_BT}{E_F}\right)^2 \approx 8.2 \left(\frac{T}{T_F}\right)^2.
+\]
+Per il rame a temperatura ambiente $T/T_F\approx\num{3.7e-3}$, quindi questa variazione frazionaria ammonta ad appena $\sim 10^{-4}$ (ovvero lo $\qty{0.01}{\percent}$). In condizioni ordinarie, l'energia interna del gas di elettroni è quasi del tutto insensibile al riscaldamento e rimane saldamente ancorata al suo immenso valore quantistico di punto zero $U_0$.
+
+\paragraph{Calore specifico elettronico.}
+Derivando l'energia interna \eqref{eq:UT} rispetto alla temperatura (e arrestandosi al termine dominante per $T \ll T_F$), si ottiene finalmente la previsione quantistica per la capacità termica del gas di elettroni $C_{\mathrm{el}}$: 
+\begin{equation}
+  {\ C_{\mathrm{el}}=\frac{\partial U}{\partial T}=\frac{\pi^2}{2}\,Nk_B\,\frac{T}{T_F}=\gamma T \ } \quad\text{con}\quad \gamma=\frac{\pi^2}{2}\frac{Nk_B}{T_F}. 
+  \label{eq:Cel}
+\end{equation}
+
+\begin{concettochiave}{Perché il calore specifico elettronico è così piccolo}
+\noindent
+Il risultato quantistico \eqref{eq:Cel} differisce drammaticamente dalla stima classica di Drude ($C_{\mathrm{class}} = \tfrac32Nk_B$), risultando abbattuto di un fattore $\sim T/T_F\sim\qty{e-2}{}$. 
+
+L'intuizione fisica alla base di questo tracollo è dettata dal principio di Pauli: aumentando $T$ di $\dd T$, la stragrande maggioranza degli elettroni è bloccata negli stati profondi della sfera di Fermi e non ha livelli liberi adiacenti in cui saltare. Solo una frazione infinitesima di particelle, collocata nella fascia di larghezza $\sim k_BT$ attorno a $E_F$ (ovvero circa $N(k_BT/E_F)$ elettroni), si ``scongela'' e assorbe un'energia termica $\sim k_BT$. L'energia interna aggiuntiva è quindi $\Delta U\sim N(k_BT/E_F)\,k_BT$, la cui derivata restituisce la proporzionalità lineare $C_{\mathrm{el}}\sim Nk_B(T/T_F)$. 
+
+Questo successo teorico di Sommerfeld risolve integralmente il paradosso del calore specifico di Drude: a temperatura ambiente, il contributo elettronico in un metallo come l'argento vale circa $0.023\, Nk_B$ ($\approx 2\times10^{-2} R$ per mole), rendendosi di fatto del tutto trascurabile rispetto all'enorme contributo reticolare di $3R$ (legge di Dulong-Petit).
+\end{concettochiave}
+
+\paragraph{Calore specifico: il termine successivo.}
+Derivando la \eqref{eq:UT} \emph{senza} troncarla, con $E_F=k_BT_F$:
+\begin{equation}
+  C_{\mathrm{el}}=\pdv{U}{T}=\frac{\pi^2}{2}Nk_B\left[\frac{T}{T_F}-\frac{3\pi^2}{10}\left(\frac{T}{T_F}\right)^3+\dots\right].
+  \label{eq:Cel3}
+\end{equation}
+Per $T\ll T_F$ il secondo termine è più piccolo del primo di un fattore $\sim3(T/T_F)^2\sim10^{-5}$ e si trascura, ritrovando la \eqref{eq:Cel}.
+
+\paragraph{Entropia.}
+Dalla definizione $\dd S=\delta Q/T=C_{\mathrm{el}}\dd T/T$ (a volume costante), integrando la \eqref{eq:Cel3} termine a termine:
+\begin{equation}
+  S=\int_0^T\frac{C_{\mathrm{el}}(T')}{T'}\dd T'=\frac{\pi^2}{2}Nk_B\left[\frac{T}{T_F}-\frac{\pi^2}{10}\left(\frac{T}{T_F}\right)^3+\dots\right]\simeq\gamma T.
+  \label{eq:SFermi}
+\end{equation}
+In accordo con il terzo principio, $S\to0$ per $T\to0$. Il risultato ha una lettura immediata: l'entropia di un gas classico è $\sim Nk_B$, quella del gas di Fermi è $\sim Nk_B(T/T_F)$, perché solo una frazione $\sim T/T_F$ degli elettroni ha a disposizione stati liberi fra cui ``scegliere''.
+
+\paragraph{Energia libera di Helmholtz.}
+Combinando \eqref{eq:UT} e \eqref{eq:SFermi} in $F=U-TS$:
+\[
+\begin{aligned}
+  F&=Nk_BT_F\left[\frac35+\frac{\pi^2}{4}\Bigl(\frac{T}{T_F}\Bigr)^2-\frac{3\pi^4}{80}\Bigl(\frac{T}{T_F}\Bigr)^4\right]-Nk_BT_F\left[\frac{\pi^2}{2}\Bigl(\frac{T}{T_F}\Bigr)^2-\frac{\pi^4}{20}\Bigl(\frac{T}{T_F}\Bigr)^4\right]\\
+  &=Nk_BT_F\left[\frac35-\frac{\pi^2}{4}\Bigl(\frac{T}{T_F}\Bigr)^2+\frac{\pi^4}{80}\Bigl(\frac{T}{T_F}\Bigr)^4+\dots\right].
+\end{aligned}
+\]
+(Si è usato $\frac35\cdot\frac{5\pi^2}{12}=\frac{\pi^2}{4}$ e $\frac35\cdot\frac{\pi^4}{16}=\frac{3\pi^4}{80}$.) A $T=0$ si ritrova $F=U_0=\frac35NE_F$, come deve essere dato che $S=0$.
+
+\paragraph{Equazione di stato a temperatura finita.}
+La relazione $U=\frac32PV$ vale a ogni temperatura, quindi dalla \eqref{eq:UT}:
+\begin{equation}
+  P=\frac23\frac{U}{V}=\frac25\,\frac{Nk_BT_F}{V}\left[1+\frac{5\pi^2}{12}\left(\frac{T}{T_F}\right)^2+\dots\right].
+  \label{eq:PT}
+\end{equation}
+\emph{Verifica termodinamica.} Lo stesso risultato si ottiene da $P=-(\partial F/\partial V)_{T,N}$. Scritta $F=Nk_BT_F\,\phi(t)$ con $t=T/T_F$ e ricordando che $T_F\propto V^{-2/3}$, cioè $\dd T_F/\dd V=-\frac23T_F/V$:
+\[
+  P=-Nk_B\dv{T_F}{V}\bigl[\phi(t)-t\phi'(t)\bigr]=\frac23\frac{Nk_BT_F}{V}\left[\frac35+\frac{\pi^2}{4}t^2+\dots\right]=\frac25\frac{Nk_BT_F}{V}\left[1+\frac{5\pi^2}{12}t^2+\dots\right].
+\]
+La correzione termica alla pressione di degenerazione è dell'ordine di $(T/T_F)^2\sim10^{-5}$: la pressione del gas di elettroni in un metallo è, a tutti gli effetti, quella di punto zero.
+
+\subsection{Il successo di Sommerfeld: confronto con l'esperimento e massa termica}
+A basse temperature la capacità termica totale di un metallo è governata da due fenomeni: il contributo elettronico lineare ($\gamma T$) e il calore specifico vibrazionale del reticolo, che segue la legge di Debye ($C_{\mathrm{latt}}=\beta T^3$). Per $T\to0$ il termine lineare prevale su quello cubico, mentre a temperature più alte è il reticolo a dominare. La capacità termica totale è quindi:
+\[
+  C=\gamma T+\beta T^3\quad\Longrightarrow\quad\frac{C}{T}=\gamma+\beta T^2. 
+\]
+Questa espressione suggerisce che, riportando i dati sperimentali di $C/T$ in funzione di $T^2$, si deve ottenere una retta la cui intercetta con l'asse delle ordinate fornisce direttamente il coefficiente elettronico $\gamma$ e la cui pendenza fornisce $\beta$ (figura~\ref{fig:CuT}). Per il rame puro, la pendenza e l'intercetta misurate forniscono un coefficiente sperimentale $\gamma_{\mathrm{exp}}\approx\qty{0.695}{\milli\joule\per\mole\per\kelvin\squared}$. Il valore teorico ricavato dal modello a elettroni liberi di Sommerfeld (considerando $z=1$ e $T_F=\qty{8.16e4}{\kelvin}$) è invece $\gamma_{\mathrm{FEG}}=\tfrac{\pi^2}{2}\tfrac{R}{T_F} \approx \qty{0.50}{\milli\joule\per\mole\per\kelvin\squared}$.
+
+Sebbene l'ordine di grandezza sia centrato con successo, permane una discrepanza: il rapporto $\gamma_{\mathrm{exp}}/\gamma_{\mathrm{FEG}}\simeq 1.4$. Questo scostamento si interpreta introducendo una \emph{massa efficace} (o massa termica) $m^*$ al posto della massa nuda dell'elettrone libero. Poiché $\gamma \propto 1/T_F \propto m$, si ha che gli elettroni di conduzione nel rame si comportano dinamicamente come se avessero una massa $m^* \simeq 1.4 m$. Questa ``correzione'' occulta gli effetti, finora trascurati, dell'interazione periodica con il reticolo ionico, delle repulsioni elettrone-elettrone e dell'interazione elettrone-fonone, e costituirà il punto di partenza naturale per lo sviluppo della teoria delle bande di energia.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.7\textwidth,height=5.5cm,xlabel={$T^2\ [\si{\kelvin\squared}]$},ylabel={$C/T\ [\si{\milli\joule\per\mole\per\kelvin\squared}]$},xmin=0,xmax=30,ymin=0,ymax=2.5,
+ legend style={font=\scriptsize,at={(0.03,0.97)},anchor=north west},domain=0:30,samples=2]
+\addplot[thick,black]{0.695+0.0482*x};
+\addplot[dashed,physicsblue]{0.695};
+\addplot[dashed,keygold] coordinates{(14.4,0)(14.4,1.39)};
+\legend{$C/T=\gamma+\beta T^2$,$\gamma$ (intercetta),$T^{*2}$}
+\end{axis}
+\end{tikzpicture}
+\caption{Calore specifico del rame a basse temperature, in rappresentazione $C/T$ contro $T^2$: i dati si dispongono su una retta, la cui intercetta è $\gamma$ (contributo elettronico) e la cui pendenza è $\beta$ (contributo del reticolo). Alla temperatura $T^*\simeq\qty{3.8}{\kelvin}$ i due contributi si eguagliano; al di sotto domina quello elettronico lineare, a temperature superiori prende il sopravvento l'eccitazione cubica del reticolo cristallino.}
+\label{fig:CuT}
+\end{figure}
+
+\section{Il trasporto quantistico: il modello di Sommerfeld}\label{sec:sommerfeldtrasporto}
+
+Avendo stabilito che a livello termodinamico e statistico gli elettroni costituiscono un gas di fermioni fortemente degenere, possiamo ora ritornare al problema originario che aveva motivato il lavoro di Drude: la descrizione della conduzione elettrica e termica. Per farlo nel contesto del modello di Sommerfeld, è necessario superare un ostacolo concettuale: dobbiamo conciliare la natura intrinsecamente ondulatoria e delocalizzata degli elettroni con l'idea di una ``particella'' che si sposta nel cristallo rispondendo a campi elettromagnetici esterni. 
+
+\subsection{Pacchetti d'onda e dinamica semiclassica}
+
+Fino ad ora abbiamo descritto gli elettroni come stati stazionari $\psi_{\bm{k}}\propto e^{i\bm{k}\cdot\bm{r}}$. Queste soluzioni sono onde piane che, per costruzione, sono uniformemente delocalizzate sull'intero volume $V$ del campione: un elettrone in tale stato ha quantità di moto $\hbar\bm{k}$ perfettamente nota, ma posizione del tutto indeterminata. 
+
+Per descrivere la dinamica di un elettrone localizzato che ``viaggia'' nel reticolo e viene accelerato da un campo elettrico, serve costruire un \emph{pacchetto d'onda}. Sfruttando la linearità dell'equazione di Schrödinger, possiamo sovrapporre infinite onde piane con vettori d'onda $\bm{k}$ distribuiti in un intorno ristretto di un vettore centrale $\bm{k}_0$:
+\[
+  \psi(\bm{r},t)=\int \Phi(\bm{k})\,e^{i[\bm{k}\cdot\bm{r}-\omega(\bm{k})t]} \, \dd^3{\bm{k}},\qquad\text{con}\quad E(\bm{k})=\hbar\omega(\bm{k}),
+\]
+dove l'integrale è esteso allo spazio dei $\bm{k}$ e $\Phi(\bm{k})$ è una funzione di peso (ad esempio gaussiana) fortissimamente piccata attorno a $\bm{k}_0$. Si noti che quanto fatto corrisponde alla scrittura di un generico stato nella base più naturale per le onde piane, ovvero quella dei vettori d'onda $\bm{k}$. D'ora in poi ci riferiremo allo spazio dei $\bm{k}$ con il termine \emph{spazio reciproco}. La domanda centrale del trasporto diventa: a quale velocità macroscopica si sposta il ``centro'' di questo pacchetto di probabilità?
+
+\begin{teorema}[Velocità di gruppo]
+Sia $\Phi(\bm{k})$ piccata attorno a $\bm{k}_0$. Allora, trascurando i termini di ordine superiore al primo nello sviluppo di $\omega(\bm{k})$ attorno a $\bm{k}_0$, il modulo del pacchetto d'onda si propaga rigidamente nello spazio con una velocità cinematica data da:
+\[
+  \bm{v}_g=\left.\nabla_{\bm{k}}\omega\right|_{\bm{k}_0}=\frac1\hbar\nabla_{\bm{k}}E.
+\]
+Per un elettrone libero con relazione di dispersione $E=\hbar^2k^2/2m$, si ottiene $\bm{v}_g=\hbar \bm{k}_0/m=\bm{p}/m$, recuperando esattamente la definizione di velocità classica.
+\end{teorema}
+\begin{proof}
+Ci concentriamo su un'unica dimensione, eventualmente espandendo il risultato in 3D. Sviluppiamo in serie di Taylor la frequenza angolare $\omega(k)$ nell'intorno del picco: $\omega(k)\simeq\omega_0+(k-k_0)\omega'_0$, con $\omega'_0 = \eval{\frac{\dd\omega}{\dd k}}_{k_0}$. Sostituendo nell'integrale:
+\[
+  \psi(x,t) = \int\dd k\,\Phi(k)\,e^{ikx - i[\omega_0+(k-k_0)\omega'_0]t} = e^{-i\omega_0t+ik_0\omega'_0t}\int\dd k\,\Phi(k)\,e^{ik(x-\omega'_0t)}.
+\]
+Riconosciamo che l'integrale a destra non è altro che la forma funzionale del pacchetto al tempo $t=0$, in cui la coordinata spaziale $x$ è stata traslata in $x-\omega'_0t$. Quindi:
+\[
+  \psi(x,t) = e^{-i(\omega_0 - k_0\omega'_0)t}\,\psi(x-\omega'_0t,\, 0).
+\]
+Poiché il prefattore esponenziale ha modulo unitario, la densità di probabilità risulta $|\psi(x,t)|^2 = |\psi(x-\omega'_0t,\,0)|^2$. Il profilo del pacchetto trasla quindi rigidamente e senza deformarsi a una velocità $v_g=\omega'_0$.\qedhere
+\end{proof}
+
+L'approssimazione al primo ordine trascura la \emph{dispersione}: il termine quadratico in $\omega(k)$ fa allargare il pacchetto nel tempo, su una scala $t\sim m\,\Delta x^2/\hbar$. Per $\Delta x\sim\qty{100}{\angstrom}$ si ottiene $t\sim\qty{e-12}{\second}$, circa due ordini di grandezza più lungo di $\tau\sim\qty{e-14}{\second}$. Fra una collisione e l'altra il pacchetto non ha il tempo di deformarsi in modo apprezzabile, ed è quindi ben descritto da un oggetto rigido.
+
+\paragraph{Un approccio intuitivo: il battimento di due onde.}
+La derivazione formale precedente può essere compresa in modo molto più immediato ricorrendo all'analogia classica del battimento. Anziché integrare su un continuo di onde, immaginiamo di costruire il pacchetto più semplice possibile sommando soltanto \emph{due} onde piane con frequenze e vettori d'onda vicinissimi: $(k, \omega)$ e $(k+\Delta k, \omega+\Delta \omega)$. La loro sovrapposizione è:
+\[
+  \psi(x,t) = e^{i(kx-\omega t)} + e^{i[(k+\Delta k)x - (\omega+\Delta\omega)t]}.
+\]
+Raccogliendo a fattor comune la prima onda, si ottiene:
+\[
+  \psi(x,t) = e^{i(kx-\omega t)} \left[ 1 + e^{i(\Delta k\, x - \Delta\omega\, t)} \right].
+\]
+L'onda risultante ha una componente ``portante'' che oscilla velocemente (il primo termine esponenziale) e una funzione ``inviluppo'' (il termine in parentesi quadra) che ne modula l'ampiezza spaziale, creando zone di interferenza costruttiva e distruttiva. Con due sole onde l'inviluppo è periodico (di periodo $2\pi/\Delta k$) anziché localizzato; un vero pacchetto isolato richiede un continuo di onde, ma il meccanismo che determina la velocità è lo stesso.
+
+Il centro di una zona di interferenza costruttiva corrisponde al massimo dell'inviluppo, che si verifica quando la fase modulante è costante:
+\[
+  \Delta k\, x - \Delta\omega\, t = \text{costante}.
+\]
+Derivando rispetto al tempo, la velocità con cui questo massimo si sposta nello spazio è banalmente $v_g = \frac{\dd x}{\dd t} = \frac{\Delta \omega}{\Delta k}$. 
+Passando al limite per un continuo di onde strettamente raggruppate ($\Delta k \to 0$), si ritrova esattamente il risultato del teorema: $v_g = \frac{\dd \omega}{\dd k}$. Il metodo è anche intuitivo: una sovrapposizione di onde con $k$ vicini interferisce costruttivamente solo dove la loro fase $kx-\omega(k)t$ è stazionaria rispetto a $k$, cioè dove $x-\omega'(k_0)t=0$ (fase stazionaria).
+
+\subsubsection{Dinamica semiclassica e validità dell'approssimazione}
+
+Per trattare la risposta del gas di elettroni ai campi elettromagnetici esterni si adotta la \emph{dinamica semiclassica}: il pacchetto d'onda viene descritto come una singola particella classica individuata da una posizione centrale $\bm{r}$ e in moto con velocità di gruppo $\bm{v}_g$. L'evoluzione del suo vettore d'onda è dettata dall'analogo quantistico della seconda legge di Newton:
+\begin{equation}
+  \hbar\frac{\dd\bm{k}}{\dd t}=-e(\bm{E}+\bm{v}_g\times\bm{B}).
+  \label{eq:semiclassica}
+\end{equation}
+Per l'elettrone libero nel vuoto, questa equazione è banalmente equivalente a $m\dot{\bm{v}} = \bm{F}$. Tuttavia, scriverla in termini della variazione della quantità di moto $\hbar\bm{k}$ costituisce un salto concettuale fondamentale: come vedremo, questa formulazione conserverà la sua totale validità quantistica anche per gli elettroni soggetti al potenziale periodico del cristallo, a patto di intendere $\hbar\bm{k}$ come \emph{quantità di moto cristallina} e di inserire a destra le sole forze \emph{esterne} (quelle del reticolo sono già contenute in $E(\bm{k})$).
+
+\paragraph{Il vincolo del Principio di Indeterminazione.}
+Trattare un elettrone simultaneamente come una particella con posizione ben definita $\bm{r}$ e vettore d'onda $\bm{k}$ (quindi energia) richiede enorme cautela, in quanto soggetto al Principio di Indeterminazione di Heisenberg. Per sua stessa costruzione matematica, un pacchetto d'onda spazialmente confinato in una regione di dimensione $\Delta x$ possiede una dispersione intrinseca sui vettori d'onda pari ad almeno $\Delta k \gtrsim 1/\Delta x$. Infatti, dal Principio di Indeterminazione di Heisenberg:
+\[
+  \Delta x \Delta p \gtrsim \hbar \qquad \text{con} \quad \Delta p = \hbar \Delta k \implies \hbar \Delta x  \Delta k\gtrsim \hbar \implies \Delta x  \Delta k\gtrsim 1.
+\]  
+Affinché la costruzione statistica di Sommerfeld non collassi, l'incertezza sul vettore d'onda del singolo pacchetto deve essere nettamente inferiore alle dimensioni geometriche della sfera di Fermi ($\Delta k \ll k_F$); per distinguere gli elettroni della fascia termica $\sim k_BT$ dagli altri servirebbe addirittura $\Delta k\lesssim (k_BT/E_F)\,k_F$. In caso contrario, lo stato (e l'energia) dell'elettrone risulterebbe talmente indefinito da distruggere il gradino della distribuzione di Fermi-Dirac e rendere impossibile distinguere gli elettroni ``congelati'' da quelli attivi sulla superficie. Nei metalli $k_F\sim1/a$, con $a$ passo del reticolo cristallino: questo segue direttamente dalla densità, poiché $n\sim z/a^3$ e quindi $k_F=(3\pi^2n)^{1/3}\sim(3\pi^2z)^{1/3}/a$. La disuguaglianza impone allora una condizione drastica sull'estensione spaziale:
+\[
+  \Delta x \gtrsim \frac{1}{\Delta k} \gg \frac{1}{k_F} \sim a \implies \Delta x \gg a.
+\]
+Il pacchetto d'onda semiclassico non può mai essere puntiforme, ma deve estendersi in modo ``sfocato'' su decine o centinaia di distanze interatomiche. L'elettrone semiclassico copre simultaneamente un gran numero di celle unitarie.
+
+\paragraph{Validità sui campi esterni.}
+Questa delocalizzazione spaziale minima definisce il perimetro di applicabilità del modello \eqref{eq:semiclassica}. Assimilare il pacchetto a un ``punto materiale'' e valutarne l'accelerazione è lecito \emph{solo se} i campi esterni $\bm{E}(\bm{r})$ e $\bm{B}(\bm{r})$ variano così lentamente nello spazio da poter essere considerati praticamente costanti sull'intera ampiezza $\Delta x$ del pacchetto. 
+
+Questa condizione è brillantemente soddisfatta per i campi in corrente continua applicati nei normali test di conduzione, o persino per i campi elettromagnetici associati alla luce visibile (le cui lunghezze d'onda si aggirano sulle centinaia di nanometri, risultando enormi rispetto ad $a$). L'approssimazione semiclassica crolla catastroficamente invece qualora il metallo venga perturbato da campi altamente localizzati e rapidamente oscillanti nello spazio, come nel caso di irraggiamento con raggi X ($\lambda \sim \si{\angstrom}$): in quel regime l'onda elettromagnetica varia bruscamente \emph{all'interno} del pacchetto elettronico, rendendo indispensabile un trattamento quantistico completo.
+
+\subsection{Conducibilità elettrica nel modello di Sommerfeld}
+
+Esattamente come nel caso classico, un elettrone immerso in un campo elettrico $\bm{E}$ uniforme verrebbe accelerato indefinitamente secondo la legge del moto semiclassica $\hbar\dot{\bm{k}} = -e\bm{E}$. Per ottenere un regime stazionario è necessario introdurre un meccanismo dissipativo: le collisioni. In analogia con il modello di Drude, assumiamo l'esistenza di un tempo di rilassamento $\tau$: nell'intervallo $\dd t$ ciascun elettrone ha probabilità $\dd t/\tau$ di essere diffuso e di ``dimenticare'' lo spostamento accumulato. Detto $\delta\bm{k}$ lo spostamento \emph{medio} dei vettori d'onda rispetto all'equilibrio, ripetendo il ragionamento della sezione su Drude (con $\bm{p}\to\hbar\,\delta\bm{k}$) si trova
+\[
+  \hbar\,\frac{\dd\,\delta\bm{k}}{\dd t} = -e\bm{E}-\frac{\hbar\,\delta\bm{k}}{\tau},
+\]
+la cui soluzione stazionaria è
+\begin{equation}
+  \delta\bm{k} = -\frac{e\bm{E}\tau}{\hbar}.
+  \label{eq:deltak}
+\end{equation}
+Nell'intera distribuzione elettronica, inizialmente centrata nell'origine dello spazio reciproco $f_0(\bm{k})$ (la sfera di Fermi a riposo), le collisioni e il campo si bilanciano quindi in una \emph{traslazione rigida} (figura~\ref{fig:sfera}) di una quantità infinitesima, assumendo la forma $f(\bm{k}) = f_0(\bm{k}-\delta\bm{k})$. Questo squilibrio spaziale svuota alcuni stati ``in coda'' alla sfera di Fermi, occupandone di nuovi sul ``fronte'' avanzato. Gli elettroni occupano così stati in modo asimmetrico, e questo costituisce a tutti gli effetti una densità di corrente macroscopica netta. Per ricavare rigorosamente la sua espressione, si generalizza la formulazione classica $\bm{j} = -en\bm{v}_d$ sommando il contributo di carica e velocità su tutti gli stati effettivamente occupati. 
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.2]
+  \draw[->] (-2,0)--(3.2,0) node[right]{$k_x$};
+  \draw[->] (0,-2)--(0,2) node[above]{$k_y$};
+  \draw[dashed,thick,physicsblue] (0,0) circle (1.3);
+  \draw[thick,keygold] (0.6,0) circle (1.3);
+  \draw[->,very thick,red!70!black] (0,-1.7)--(0.6,-1.7) node[midway,below]{$\delta\bm{k}=-e\bm{E}\tau/\hbar$};
+  \node[physicsblue] at (-1.1,1.4) {$T=0$, $\bm{E}=0$};
+  \node[keygold] at (2.1,1.4) {con $\bm{E}$};
+  \draw[->,thick] (2.2,-0.8)--(1.2,-0.8) node[left,xshift=-3pt]{$\bm{E}$};
+\end{tikzpicture}
+\caption{La sfera di Fermi (qui schematizzata in 2D) in presenza di un campo elettrico $\bm{E}$ diretto verso $-x$: gli elettroni, portatori di carica negativa, accelerano verso $+x$, e l'intera distribuzione di equilibrio si sposta rigidamente di $\delta\bm{k}$. A livello quantitativo, l'entità della traslazione è minima: $|\delta\bm{k}|/k_F=v_d/v_F\approx3\times10^{-9}$ per $E=\qty{1}{\volt\per\metre}$ nel rame, e rimane $\lesssim10^{-6}$ anche per campi di centinaia di \si{\volt\per\metre}. Nella figura lo spostamento è enormemente esagerato a scopo didattico.}
+\label{fig:sfera}
+\end{figure}
+
+In termini continui, integriamo la velocità di gruppo pesata per la distribuzione di probabilità sull'intero spazio reciproco, moltiplicando per il fattore di densità degli stati $2/(2\pi)^3$ (dove il $2$ emerge dal principio di esclusione di Pauli per lo spin):
+\[
+  \bm{j} = -2e \int \frac{\bm{v}(\bm{k})f_0(\bm{k}-\delta\bm{k})}{(2\pi)^3}\,\dd^3\bm{k}.
+\]
+Ricordando che per il gas a elettroni liberi la velocità di gruppo è $\bm{v}(\bm{k}) = \hbar\bm{k}/m$, operiamo il cambio di variabile $\bm{q} = \bm{k} - \delta\bm{k}$ (quindi $\dd^3\bm{k} = \dd^3\bm{q}$ e $\bm{k} = \bm{q} + \delta\bm{k}$) per ricondurci all'integrale calcolato sulla sfera originaria a riposo:
+\[
+  \bm{j} = -\frac{2e}{(2\pi)^3} \int \frac{\hbar(\bm{q} + \delta\bm{k})}{m} f_0(\bm{q})\,\dd^3\bm{q} = -\frac{e\hbar}{m} \underbrace{\int \frac{2\,\dd^3\bm{q}}{(2\pi)^3} \bm{q} f_0(\bm{q})}_{=\,\bm{0}} - \frac{e\hbar\,\delta\bm{k}}{m} \underbrace{\int \frac{2\,\dd^3\bm{q}}{(2\pi)^3} f_0(\bm{q})}_{=\,n}.
+\]
+Il primo integrale si annulla identicamente: stiamo integrando una funzione dispari ($\bm{q}$) moltiplicata per una distribuzione $f_0(\bm{q})$ dotata di perfetta simmetria sferica attorno all'origine (per ogni stato a velocità $+\bm{q}$ ce n'è uno equiprobabile a $-\bm{q}$)\footnote{Il primo integrale corrisponde alla densità di corrente associata a una sfera di Fermi \emph{statica}, che deve ovviamente essere nulla: senza campo non c'è moto netto di cariche.}. Il secondo integrale, invece, restituisce per definizione la densità numerica totale $n$ degli elettroni nel metallo. 
+
+Sostituendo l'espressione \eqref{eq:deltak} al posto del vettore di traslazione $\delta\bm{k}$, si ottiene:
+\begin{equation}
+  \bm{j} = -en\,\frac{\hbar}{m}\left(-\frac{e\bm{E}\tau}{\hbar}\right) = \frac{ne^2\tau}{m}\bm{E} \quad \implies \quad \sigma = \frac{ne^2\tau}{m}.
+\end{equation}
+Sorprendentemente, la trattazione quantistica restituisce \emph{esattamente} la medesima espressione macroscopica per la conducibilità del modello classico di Drude. È tuttavia fondamentale sottolineare che l'interpretazione fisica sottostante è radicalmente ribaltata: $\tau$ non è più il tempo di volo medio di un ``elettrone qualsiasi''. A causa del principio di esclusione di Pauli, infatti, l'enorme maggioranza degli elettroni è bloccata negli stati profondi della sfera e non ha spazio quantistico per collidere: le collisioni dissipative avvengono esclusivamente nella strettissima ``buccia'' di stati termicamente attivi collocati sulla superficie di Fermi. Ma allora, \emph{come avviene la conduzione}?
+
+\begin{concettochiave}{Chi trasporta la corrente?}
+\noindent
+Matematicamente, tutta la sfera di Fermi si sposta di $\delta\bm{k}$, e il risultato $\bm{j}=-en\bm{v}_d$ sembra coinvolgere tutti gli $n$ elettroni con velocità $v_d=\hbar\delta k/m$. Fisicamente, però, gli elettroni profondi si compensano a coppie: per ogni elettrone con $+\bm{k}$ ce n'è uno con $-\bm{k}$. A non essere compensata è solo una ``mezzaluna'' di stati sul bordo, quella svuotata in coda e quella riempita in testa (figura~\ref{fig:sfera}), che contiene una frazione $\sim\delta k/k_F=v_d/v_F$ degli elettroni, ciascuno con velocità $\sim v_F$. Il conto
+\[
+  j\sim e\,n\,\frac{\delta k}{k_F}\,v_F=e\,n\,\frac{\hbar\,\delta k}{m}=e\,n\,v_d
+\]
+restituisce lo stesso risultato: la corrente è trasportata da pochi elettroni molto veloci, equivalenti a tutti gli elettroni con una minuscola velocità di deriva. Sono questi stessi elettroni, sulla superficie di Fermi, a scattare: è dunque a loro che si riferisce $\tau$.
+\end{concettochiave}
+
+\begin{approfondimento}{La conducibilità come tensore.}
+La derivazione macroscopica appena svolta presuppone una relazione di dispersione isotropa e perfettamente sferica ($E \propto k^2$). In un reticolo cristallino reale, le anisotropie strutturali impongono che la conducibilità non sia un semplice scalare, ma un tensore. 
+Lo si dimostra espandendo rigorosamente la distribuzione di Fermi-Dirac $f(\bm{k})$ in serie di Taylor al primo ordine, assumendo un campo elettrico perturbativo debole:
+\[
+  f(\bm{k}) = f_0(\bm{k}-\delta\bm{k}) \simeq f_0(\bm{k}) - \delta\bm{k} \cdot \nabla_{\bm{k}} f_0(\bm{k}).
+\]
+La dipendenza da $\bm{k}$ in $f_0$ è contenuta interamente nell'argomento $E(\bm{k})$. Applicando la regola della catena e la definizione di velocità di gruppo:
+\[
+  \nabla_{\bm{k}} f_0(\bm{k}) = \pdv{f_0}{E} \nabla_{\bm{k}} E(\bm{k}) = \hbar \bm{v}(\bm{k}) \pdv{f_0}{E}.
+\]
+Sostituendo $\delta\bm{k}$ dalla \eqref{eq:deltak}, il termine perturbativo lineare diviene:
+\[
+  \delta f(\bm{k}) = - \left( -\frac{e\tau}{\hbar} \bm{E} \right) \cdot \left( \hbar \bm{v}(\bm{k}) \pdv{f_0}{E} \right) = e\tau \left( \bm{E} \cdot \bm{v}(\bm{k}) \right) \pdv{f_0}{E}.
+\]
+Inserendo questo sviluppo nell'integrale microscopico della corrente (e notando, nuovamente, che il termine di puro equilibrio $f_0$ non produce flussi netti), si giunge all'espressione generale quantistica:
+\[
+  \bm{j} = -2e \int \frac{\dd^3\bm{k}}{(2\pi)^3} \bm{v}(\bm{k}) \, \delta f(\bm{k}) = 2e^2\tau \int \frac{\dd^3\bm{k}}{(2\pi)^3} \bm{v}(\bm{k}) \left( \bm{E} \cdot \bm{v}(\bm{k}) \right) \left(-\pdv{f_0}{E}\right).
+\]
+Esplicitando in componenti cartesiane ($\alpha, \beta = x,y,z$), si evidenzia la forma tensoriale della Legge di Ohm macroscopica $\bm{j} = \underline{\underline{\sigma}}\bm{E}$, dove i singoli elementi del tensore di conducibilità sono definiti da:
+\begin{equation}
+  \sigma_{\alpha\beta} = \frac{e^2\tau}{4\pi^3} \int v_\alpha(\bm{k}) v_\beta(\bm{k}) \left(-\pdv{f_0}{E}\right) \dd^3\bm{k}.
+\end{equation}
+La presenza della funzione peso $(-\partial f_0/\partial E)$, che a basse temperature tende a una delta di Dirac centrata nell'energia di Fermi $\delta(E-E_F)$, assicura che l'integrale sia unicamente valutato raccogliendo i contributi di $\bm{v}$ misurati in superficie. Nel caso isolato e simmetrico del gas di elettroni liberi, l'isotropia della sfera implica, mediando sulle direzioni, $\langle v_\alpha v_\beta\rangle=\delta_{\alpha\beta}\,v^2/3$, riportando il tensore alla matrice diagonale scalare di Drude: infatti, usando $\delta(E-E_F)=\frac{m}{\hbar^2k_F}\,\delta(k-k_F)$, si trova $\sigma=\frac{e^2\tau}{4\pi^3}\frac{v_F^2}{3}\,4\pi\,\frac{mk_F}{\hbar^2}=\frac{e^2\tau}{3\pi^2}\frac{k_F^3}{m}=\frac{ne^2\tau}{m}$, ricordando che $n=k_F^3/3\pi^2$. In presenza di una vera e complessa superficie di Fermi periodica (teoria delle bande), la geometria stessa della superficie modulerà gli elementi incrociati del tensore. Analogamente, per una dispersione parabolica con massa efficace $m^*$ (da $1/m^*=\partial^2E/\hbar^2\partial k^2$) si ottiene $\sigma=ne^2\tau/m^*$.
+
+\paragraph{Forma come integrale sulla superficie di Fermi.}
+Nelle slide il tensore è scritto come integrale sulla sola superficie di Fermi. Le due forme coincidono a $T\to0$. Si scompone l'elemento di volume nello spazio $\bm{k}$ in un elemento d'area sulla superficie a energia costante e uno spessore perpendicolare: $\dd^3\bm{k}=\dd S_E\,\dd k_\perp$. Poiché $\nabla_{\bm{k}}E=\hbar\bm{v}$ è perpendicolare alla superficie, $\dd E=\hbar|\bm{v}|\dd k_\perp$, e quindi
+\[
+  \dd^3\bm{k}\,\Bigl(-\pdv{f_0}{E}\Bigr)\;\xrightarrow{T\to0}\;\dd S_E\,\frac{\dd E}{\hbar|\bm{v}|}\,\delta(E-E_F)\;\Longrightarrow\;
+  \sigma_{\alpha\beta}=\frac{e^2\tau}{4\pi^3\hbar}\oint_{S_F}\frac{v_\alpha v_\beta}{|\bm{v}|}\,\dd S_F .
+\]
+È la (3.65) delle slide. Nel gas libero $|\bm{v}|=v_F$ è costante sulla sfera e $\oint v_x^2/|\bm{v}|\dd S_F=\frac{v_F}{3}\,4\pi k_F^2$, da cui di nuovo $\sigma=\frac{e^2\tau}{4\pi^3\hbar}\frac{\hbar k_F}{3m}4\pi k_F^2=\frac{ne^2\tau}{m}$. La forma superficiale rende esplicito che \emph{conta solo la superficie di Fermi}: la sua area e le velocità che vi si trovano.
+
+Nelle slide si arriva allo stesso risultato per un'altra via, istruttiva. Il campo fa avanzare ogni punto della superficie di $\delta\bm{k}=-e\bm{E}\delta t/\hbar$. Il volume ``spazzato'' nel tempo $\delta t$ è $\delta^3V_{\bm{k}}=\dd S_F\,\hat{\bm{n}}\cdot\delta\bm{k}$, e porta una corrente $\delta\bm{j}=\int\frac{2}{(2\pi)^3}\,\delta^3V_{\bm{k}}\,(-e)\,\bm{v}$, cioè un tasso istantaneo di variazione $\partial\bm{j}/\partial t$. Le collisioni interrompono questa crescita: il tempo medio di accelerazione libera è $\langle\delta t\rangle=\tau$ (eq.~(3.63) delle slide). Ponendo $\delta t\to\tau$ si ottiene la formula sopra.
+\end{approfondimento}
+
+\paragraph{Il cammino libero medio.} 
+Il successo di Sommerfeld si riflette immediatamente sulla stima del cammino libero medio, definito quantisticamente come $\ell = v_F\tau$, e non più $v_{\mathrm{th}}\tau$. Consideriamo di nuovo il rame a temperatura ambiente: con $\tau = \qty{2.5e-14}{\second}$ e l'enorme velocità $v_F = \qty{1.57e6}{\metre\per\second}$, otteniamo:
+\[
+  \ell \approx \qty{39}{\nano\metre} \approx \qty{390}{\angstrom}.
+\]
+Gli elettroni di conduzione viaggiano indisturbati per oltre $100$ distanze interatomiche. Questo valore (circa $13$ volte superiore alla stima classica di Drude) affossa definitivamente l'immagine dell'elettrone che urta meccanicamente contro i singoli ioni del reticolo. In un cristallo ideale e immobile, infatti, un'onda elettronica (un'onda di Bloch, come vedremo) non viene mai diffusa dagli ioni periodici. Le collisioni che determinano $\tau$ sono imputabili unicamente alle \emph{imperfezioni} del reticolo: vibrazioni termiche (fononi), impurezze chimiche e difetti strutturali. Abbassando drasticamente la temperatura, i fononi si ``congelano'' e il cammino libero medio diverge, raggiungendo scale macroscopiche ($\ell \sim \si{\milli\metre}$), confermando sperimentalmente il modello.
+
+\subsection{Conducibilità termica e legge di Wiedemann-Franz}
+
+Per calcolare la conducibilità termica nel modello di Sommerfeld, ripartiamo dall'espressione fondamentale della teoria cinetica dei gas, $\kappa = v_{\mathrm{random}}\ell c_{\mathrm{el}}/3$. 
+
+Nel regime quantistico, gli unici elettroni in grado di assorbire e trasportare energia termica sono quelli ``scongelati'' in prossimità della superficie di Fermi. Di conseguenza, la velocità caratteristica dei portatori non è la lenta velocità termica di agitazione classica, ma l'enorme velocità quantistica di Fermi, per cui $v_{\mathrm{random}} \to v_F$ e il cammino libero medio $\ell = v_F \tau$. 
+Sostituendo il calore specifico elettronico \emph{per unità di volume}, $c_{\mathrm{el}}=C_{\mathrm{el}}/V=\frac{\pi^2}{2}nk_B\frac{k_BT}{E_F}$, ricavato al paragrafo precedente \eqref{eq:Cel}, e ricordando che l'energia cinetica sulla superficie impone $v_F^2 = 2E_F/m$, si ottiene l'espressione formale per la conducibilità termica:
+\begin{equation}
+  \kappa = \frac{1}{3} v_F^2 \tau c_{\mathrm{el}} = \frac{1}{3} \left(\frac{2E_F}{m}\right) \tau \left( \frac{\pi^2}{2} \frac{n k_B^2 T}{E_F} \right) = \frac{\pi^2}{3} \frac{n k_B^2 T \tau}{m}.
+\end{equation}
+
+La potenza universale del modello emerge valutando il rapporto tra conducibilità termica ed elettrica. Assumendo, in prima approssimazione, che il tempo di rilassamento $\tau$ governi in modo identico sia il trasporto di carica che quello di calore, dividiamo per $\sigma = ne^2\tau/m$ e per la temperatura $T$. Il risultato è la derivazione quantistica della Legge di Wiedemann-Franz:
+\begin{equation}
+  {\ L = \frac{\kappa}{\sigma T} = \frac{\pi^2}{3}\Bigl(\frac{k_B}{e}\Bigr)^2 = \qty{2.44e-8}{\watt\ohm\per\kelvin\squared}\ }.
+  \label{eq:WFS}
+\end{equation}
+Il numero di Lorenz così trovato risulta in ottimo accordo con i valori misurati sperimentalmente per i metalli reali a temperatura ambiente, tipicamente compresi nell'intervallo $[2.2, 2.6] \times 10^{-8}\,\si{\watt\ohm\per\kelvin\squared}$. 
+
+\begin{concettochiave}{Il trionfo (casuale) di Drude e la compensazione degli errori}
+\noindent
+L'equazione \eqref{eq:WFS} non solo fornisce la stima quantistica corretta, ma chiarisce definitivamente un mistero storico. Il risultato di Sommerfeld differisce dal valore corretto del calcolo classico per un modesto fattore numerico $\approx 2.2$ (essendo $\frac{\pi^2/3}{3/2} \approx 2.19$).
+
+Come aveva fatto Drude a ottenere un risultato dello stesso ordine di grandezza partendo da presupposti sbagliati? La sua formula classica restituiva un valore empiricamente plausibile unicamente grazie a una monumentale e fortuita compensazione di due errori colossali: una massiccia sovrastima classica del calore specifico elettronico (errato per eccesso di un fattore $\sim 100$) finiva per elidere quasi del tutto un'altrettanto drastica sottostima della velocità dei portatori (essendo $v_{\mathrm{termica}}$ circa $10$ volte più piccola di $v_F$, e quindi $v_{\mathrm{term}}^2$ circa $100$ volte più piccola di $v_F^2$). Il fattore $2$ residuo rispetto ai dati è proprio la differenza fra il valore classico e quello quantistico, e nell'articolo originale fu mascherato dall'errore numerico discusso in precedenza.
+\end{concettochiave}
+
+\begin{approfondimento}{Come faceva Drude a essere così vicino?}
+Il rapporto fra il calore specifico di Drude e quello di Sommerfeld è $c_D/c_S=\dfrac{3/2}{(\pi^2/2)(T/T_F)}=\dfrac{3T_F}{\pi^2T}$, circa $\sim80$ per il rame a temperatura ambiente: Drude \emph{sovrastima} il calore specifico di quasi due ordini di grandezza. Il rapporto fra i quadrati delle velocità è $v_F^2/v_{\mathrm{th}}^2=\dfrac{2E_F/m}{3k_BT/m}=\dfrac{2T_F}{3T}\sim180$: Drude \emph{sottostima} $v^2$ di circa due ordini di grandezza. Il prodotto che compare in $\kappa/\sigma T$ è $c\,v^2$, e il rapporto Drude/Sommerfeld è
+\[
+  \frac{c_Dv_{\mathrm{th}}^2}{c_Sv_F^2}=\frac{3T_F}{\pi^2T}\cdot\frac{3T}{2T_F}=\frac{9}{2\pi^2}\approx0.46,
+\]
+\emph{indipendente da $T_F/T$}: i due errori, dello stesso ordine di grandezza e di segno opposto, si cancellano nel prodotto, lasciando un residuo di fattore $\sim2$.
+\end{approfondimento}
+
+\paragraph{Il fallimento a bassa temperatura.} L'esperimento mostra che, attorno a $\sim\qty{10}{\kelvin}$ (in campioni puri), $L$ si riduce fino a un fattore $\sim10$ rispetto a \eqref{eq:WFS}. La ragione è che i tempi di rilassamento per carica e per calore non coincidono: lo scattering da fononi, che domina a temperatura intermedia, è a piccolo angolo ed elastico sulla scala di $E_F$, ma \emph{anelastico} sulla scala di $k_BT$: ogni urto cambia l'energia di un elettrone di $\sim k_BT$, cioè di quanto basta a spostarlo da un lato all'altro della fascia termica. Per questo è molto efficace nel dissipare il flusso di calore, mentre lo è molto meno nel dissipare la corrente (per cui servirebbe cambiare di molto la direzione dell'impulso). La legge di W--F, che richiede $\tau_{\mathrm{el}}=\tau_{\mathrm{th}}$, vale invece bene a temperature molto basse ($T\to0$, dove domina lo scattering elastico dalle impurezze) e ad alte temperature (dove lo scattering da fononi diviene quasi elastico perché $k_BT$ supera l'energia tipica dei fononi).
+
+\subsection{Il bilancio del modello di Sommerfeld}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{p{0.22\textwidth}p{0.34\textwidth}p{0.34\textwidth}}
+\toprule
+& Drude (classico) & Sommerfeld (quantistico)\\
+\midrule
+Statistica & Maxwell--Boltzmann & Fermi--Dirac\\
+Velocità caratteristica & $v_{\mathrm{th}}=\sqrt{3k_BT/m}\sim\qty{e5}{\metre\per\second}$ & $v_F\sim\qty{e6}{\metre\per\second}$, indipendente da $T$\\
+Conducibilità elettrica & $ne^2\tau/m$ & $ne^2\tau/m$ (con $\tau$ riferito alla superficie di Fermi)\\
+Calore specifico & $\tfrac32nk_B$ & $\tfrac{\pi^2}{2}nk_B\,(T/T_F)$\\
+Lorenz & $\tfrac32(k_B/e)^2$ & $\tfrac{\pi^2}{3}(k_B/e)^2$\\
+Hall & $-1/ne$ & $-1/ne$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{concettochiave}{Successi e fallimenti del gas di Fermi}
+\emph{Successi:} (i) calore specifico elettronico e proprietà termiche di base dei metalli; (ii) conducibilità elettrica e termica, e legge di Wiedemann--Franz, \emph{una volta noto $\tau$}. \emph{Fallimenti:} (i) nessuna spiegazione microscopica di $\tau$ (perché il cammino libero è così lungo, che fine fanno le collisioni elettrone--ione ed elettrone--elettrone?); (ii) il segno positivo di $R_H$ in alcuni metalli; (iii) nessuna spiegazione dell'esistenza degli isolanti e dei semiconduttori; (iv) le masse termiche $m^*\neq m$. Tutti questi problemi dipendono dalla stessa omissione: l'effetto del potenziale periodico del reticolo sugli elettroni, che sarà il cuore dei prossimi capitoli.
+\end{concettochiave}
+
+\begin{approfondimento}{Un'immagine moderna: il mare di Fermi come vuoto}
+Il gas di Fermi a $T=0$, con tutti gli stati sotto $E_F$ occupati, è \emph{inerte}: non c'è nessuno stato in cui gli elettroni possano scattare, e il suo ``moto'' è una forma di quiete. Le eccitazioni a bassa energia sono come le coppie particella--antiparticella dell'elettrodinamica quantistica sul vuoto: un elettrone promosso al di sopra di $E_F$ e la \emph{lacuna} (stato vuoto) lasciata sotto, che si comporta come una carica positiva. L'eccitazione termica popola, in prima approssimazione, in modo simmetrico stati sopra e sotto $E_F$ (la somma dei $\bm{k}$ resta nulla); l'eccitazione elettrica sposta invece tutta la sfera, come in figura~\ref{fig:sfera}. È un'immagine che torna anche nel trasporto nei semiconduttori, dove le lacune diventeranno protagoniste.
+\end{approfondimento}
