@@ -53,8 +53,36 @@ function drawBlochResting(ctx: CanvasRenderingContext2D, size: Size): void {
   ctx.lineTo(x1, midY + 0.5)
   ctx.stroke()
 
-  // Onda piana cos(kx) tratteggiata (k = 2π/8a)
+  // Inviluppo ±|ψ| = ±|u_k| (colore psi): l'unica immagine della densità periodica
   const samples = 160
+  const envelope = (c: number): number => (1 + 0.42 * Math.cos(2 * Math.PI * c)) * (amp * 0.72)
+  ctx.beginPath()
+  for (let i = 0; i <= samples; i++) {
+    const c = -0.3 + (8.6 * i) / samples
+    if (i === 0) ctx.moveTo(X(c), midY - envelope(c))
+    else ctx.lineTo(X(c), midY - envelope(c))
+  }
+  for (let i = samples; i >= 0; i--) {
+    const c = -0.3 + (8.6 * i) / samples
+    ctx.lineTo(X(c), midY + envelope(c))
+  }
+  ctx.closePath()
+  ctx.fillStyle = withAlpha(QUANTITIES.psi.color, 0.14)
+  ctx.fill()
+  ctx.strokeStyle = withAlpha(QUANTITIES.psi.color, 0.55)
+  ctx.lineWidth = 1
+  for (const sign of [-1, 1]) {
+    ctx.beginPath()
+    for (let i = 0; i <= samples; i++) {
+      const c = -0.3 + (8.6 * i) / samples
+      const y = midY + sign * envelope(c)
+      if (i === 0) ctx.moveTo(X(c), y)
+      else ctx.lineTo(X(c), y)
+    }
+    ctx.stroke()
+  }
+
+  // Onda piana cos(kx) tratteggiata (k = 2π/8a)
   ctx.strokeStyle = withAlpha(QUANTITIES.k.color, 0.8)
   ctx.lineWidth = 1.25
   ctx.setLineDash([4, 3])

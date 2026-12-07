@@ -11,7 +11,7 @@ function createWindow(): void {
     height: 800,
     minWidth: 800,
     minHeight: 600,
-    title: 'Stato Solido',
+    title: 'Fisica dello stato solido',
     backgroundColor: WINDOW_BACKGROUND,
     show: false,
     webPreferences: {

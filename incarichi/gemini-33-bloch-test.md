@@ -34,6 +34,9 @@ Le tre dell'E4, nell'ordine della dispensa, poi le altre:
 7. e^{iπx²/a²}: |ψ|² è periodica (vale 1), ma ψ **non** è di Bloch. È il controesempio dei limiti delle dimostrazioni semplici; va in `.foot` come esempio dell'app, non della dispensa.
 
 Interruttore **«passo a / passo 2a»**: rifà il test con `period` = 2a.
+- Con passo 2a la prima zona è −π/2a < k ≤ π/2a, e k si riporta in quella zona.
+- I valori restano scritti in π/a (per la (c), k = 0,50 π/a), con la frase «bordo della zona del reticolo di passo 2a».
+- La vista 1 sovrappone ψ(x + 2a) invece di ψ(x + a), e la freccia dice «+2a».
 
 ## Viste (2)
 **Vista 1 — «ψ(x) e ψ(x+a)»** (canvas proprio, principale). Finestra di 4 celle, due fasce:
@@ -42,6 +45,9 @@ Interruttore **«passo a / passo 2a»**: rifà il test con `period` = 2a.
    - Se è costante sono due **rette orizzontali**: modulo 1 e fase ka/π.
    - Dove ψ(x) = 0 il rapporto non è definito: piccola interruzione, con il punto segnato. Nell'esempio (a) gli zeri di ψ(x) e di ψ(x+a) coincidono.
    - Se il rapporto non è costante, la curva varia e la fascia si colora di neutro scuro con «cambia con x».
+   - **Assi fissi.** Il modulo va da 0 a 3, la fase/π da −1 a 1, e la scala non cambia con la candidata.
+     - Dove il modulo esce dalla scala, come per (c) cos(πx/2a), che diverge negli zeri di ψ, la curva si interrompe al bordo con una piccola freccia verso l'alto. Niente valori enormi, niente NaN.
+     - La fase che salta da +1 a −1 si disegna senza il tratto verticale.
 
 **Vista 2 — «Esito»** (canvas e testo):
 - un **fasore** del rapporto sul cerchio unitario (colore `k`), o una nuvola di punti sparsi se il rapporto non è costante;

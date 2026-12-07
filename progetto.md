@@ -181,7 +181,52 @@ Eccezione già avvenuta: `mockup-quasi-libero.html` è stato scritto da Fable pr
 
 8. **Cristallografia e Reticolo reciproco** — avviati il 2026-12-02 (piano approvato dall'utente). Fase 0 fatta dalla regia: pull del capitolo Trasporto, dispensa in `materiale/struttura-cristallina/` con `riferimento-formule.md`, tabelle dei Capitoli 2 e 3. Fase 1 (incarico 18, fondamenta: `physics/lattice.ts`, `structures.ts`, `diffraction.ts`, `CrystalViewer3D`, `LatticeView2D`, `viz/plot.ts`, `GuidePanel`, registro e home); Fase 2 in due filoni paralleli (C1–C5 incarichi 19–23, R1–R5 incarichi 24–28). Cadenza dei revisori ridotta per la scadenza: `critico-grafico` e `studente` per sezione, tutti e quattro a fine capitolo. Non si toccano `tight-binding-2d`, `real-bands`, `pseudopotential`, `Surface3D` (incarichi 15 e 17 in sospeso), Fononi e Trasporto. Se il tempo stringe si taglia, in ordine: tubo a raggi X, galleria dei 14 reticoli, n(**r**) di Fourier, 1ª zona 3D, WS 3D, modalità Laue e polveri.
 
-9. **Teorema di Bloch** — deciso il 2026-12-06 (piano approvato dall'utente): capitolo nuovo di quattro sezioni, autore Gemini in Antigravity. Incarichi scritti dalla regia, da eseguire uno alla volta: 30 (fisica `physics/bloch.ts`, registro del capitolo, riquadro nella home, sezione «La forma di Bloch»), 31 (anello), 32 (quasi-impulso, k + G e velocità), 33 (test E4). Dopo ogni incarico la regia verifica (typecheck, test, build, browser) e lancia `critico-grafico` e `studente`; a fine capitolo tutti e quattro i revisori. Il 30 è stato consegnato il 2026-12-06 e verificato dalla regia. I revisori (`reviews/bloch/`) hanno trovato problemi gravi: la fase di ψ e la modulazione di u_k poco visibile, perché il preset era troppo debole. Ne nasce l'incarico 30b, di correzioni, da eseguire prima del 31; il preset «Figura della dispensa» diventa V_G = −3 eV, V_2G = −1,5 eV.
+9. **Teorema di Bloch** — deciso il 2026-12-06 (piano approvato dall'utente): capitolo nuovo di quattro sezioni, autore Gemini in Antigravity. Incarichi scritti dalla regia, da eseguire uno alla volta: 30 (fisica `physics/bloch.ts`, registro del capitolo, riquadro nella home, sezione «La forma di Bloch»), 31 (anello), 32 (quasi-impulso, k + G e velocità), 33 (test E4). Dopo ogni incarico la regia verifica (typecheck, test, build, browser) e lancia `critico-grafico` e `studente`; a fine capitolo tutti e quattro i revisori. Il 30 è stato consegnato il 2026-12-06 e verificato dalla regia. I revisori (`reviews/bloch/`) hanno trovato problemi gravi: la fase di ψ e la modulazione di u_k poco visibile, perché il preset era troppo debole. Ne nasce l'incarico 30b, di correzioni, da eseguire prima del 31; il preset «Figura della dispensa» diventa V_G = −3 eV, V_2G = −1,5 eV. Il 30b è stato consegnato il 2026-12-07: `critico-grafico` e `studente` hanno approvato «La forma di Bloch» al secondo giro. I difetti minori rimasti sono raccolti in `reviews/bloch/minori-da-fare.md` e diventeranno un incarico unico di correzione a fine capitolo. Le lezioni del 30 sono state aggiunte alle regole comuni. Il 31 («Anello di N atomi e k permessi») è stato consegnato il 2026-12-07 e verificato dalla regia (numeri giusti, nessuno scorrimento). I revisori hanno trovato problemi gravi:
+- scritte sovrapposte nella vista «k permessi»;
+- nessuna spiegazione del perché, con s = 5, l'onda ha 3 lobi in banda 1 e 5 in banda 2.
+
+Ne nasce l'incarico `incarichi/gemini-31b-bloch-anello-correzioni.md`, da eseguire prima del 32. Il 31b è stato consegnato lo stesso giorno.
+- Al secondo giro `studente` approva.
+- `critico-grafico` trova un solo grave: le etichette C^j si sovrappongono a 800×700.
+
+Ne nasce un ultimo incarico breve, `incarichi/gemini-31c-bloch-anello-ritocchi.md`. Lo verifica la regia, che rilancia un revisore solo se serve.
+
+Il 31c è stato verificato dalla regia il 2026-12-07: typecheck e build passano, 558 test passano, e le etichette C^j non si sovrappongono a 800×700. «Anello di N atomi e k permessi» è chiusa.
+
+Prima di lanciare il 32 la regia lo ha corretto:
+- potenziale di partenza −3 / −1,5 eV, con il cursore V_2G;
+- grafico su cinque zone, così k + mG con m = ±2 resta visibile;
+- asse E fisso;
+- velocità con V = 0 calcolata come ħq/m₀ agli spigoli;
+- nota degenere.
+
+Ha anche ritoccato il 33: assi fissi per il rapporto, passo 2a.
+
+Per accorciare i tempi, dopo il 32 e il 33 la regia fa solo i controlli tecnici e quelli nel browser. I revisori `critico-grafico` e `studente` su queste due sezioni girano a fine capitolo, insieme a `revisore-fisica` e `fedelta-corso` su tutte e quattro. Poi viene un unico incarico finale di correzione, che comprende `reviews/bloch/minori-da-fare.md`.
+
+Il 32 e il 33 sono stati consegnati da Gemini il 2026-12-07 senza i controlli della regia: lo ha deciso l'utente, per risparmiare crediti. Gemini dichiara 574 test verdi e la console pulita. Tutta la revisione di fine capitolo va a un altro modello in Antigravity, con `incarichi/revisione-34-bloch-fine-capitolo.md`:
+- verifica tecnica;
+- `studente` e `critico-grafico` su 32 e 33;
+- `revisore-fisica` e `fedelta-corso` su tutte e quattro le sezioni;
+- una sintesi in `reviews/gemini/34-6-sintesi.md`.
+
+Da quella sintesi la regia scrive l'incarico finale di correzione.
+
+La revisione 34 è stata consegnata il 2026-12-07. Tutte e quattro le sezioni sono «approvate con correzioni». Sono stati trovati:
+- 2 problemi bloccanti, entrambi di testo:
+  - «periodica» invece di «di Bloch» in `bloch-test`;
+  - la nota degenere di `bloch-form`;
+- 8 problemi importanti, fra cui `blochRatioTest1D` sugli zeri non condivisi.
+
+Nello stesso giorno la schermata iniziale è stata rifatta da un lavoro esterno agli incarichi, senza rapporto. La regia ha verificato:
+- typecheck e build verdi, 577 test verdi;
+- griglia 4 + 3 con una formula per capitolo;
+- console pulita, nessuno scorrimento orizzontale a 800×700.
+
+Incarico finale: `incarichi/gemini-35-bloch-correzioni-finali.md`, con i punti 1–17 della sintesi e le voci di `minori-da-fare.md` che si possono correggere dentro le sezioni. Restano fuori, per scelta:
+- il `data-part` di `ui/katex.ts`;
+- `viz/BandPlot.tsx`;
+- la home.
 
 Capitoli successivi (fuori dalla prima versione): Semiconduttori. Il capitolo Fononi è di un compagno di corso (`piano-fononi.md`), il capitolo Modelli di trasporto di un altro (`piano-trasporto.md`).
 

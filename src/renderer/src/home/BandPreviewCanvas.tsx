@@ -1,7 +1,9 @@
 /**
- * Canvas per la miniatura a riposo e l'anteprima ciclica animata delle bande.
- * Supporta la transizione morbida (cross-fade interpolata) tra i metodi.
- * Se i dati hanno un disegno libero (`draw`, incarico 18), lo usa al posto delle curve.
+ * Canvas per la miniatura a riposo e l'anteprima ciclica animata dei capitoli.
+ * Supporta la transizione morbida (cross-fade interpolata) tra le sezioni e
+ * adatta i margini interni sia alla vista ampia a riposo sia alla vista compatta
+ * durante l'anteprima. Se i dati hanno un disegno libero (`draw`), lo usa al
+ * posto delle curve.
  */
 import type { JSX } from 'react'
 import { QUANTITIES, TOKENS } from '../ui/theme'
@@ -12,12 +14,14 @@ interface BandPreviewCanvasProps {
   readonly current: MethodPreviewData
   readonly next?: MethodPreviewData | null
   readonly fadeProgress?: number
+  readonly compact?: boolean
 }
 
 export function BandPreviewCanvas({
   current,
   next = null,
-  fadeProgress = 0
+  fadeProgress = 0,
+  compact = false
 }: BandPreviewCanvasProps): JSX.Element {
   const canvasRef = useCanvasDraw((ctx, size) => {
     const { w, h } = size
@@ -26,12 +30,12 @@ export function BandPreviewCanvas({
     ctx.clearRect(0, 0, w, h)
 
     if (!next || fadeProgress <= 0) {
-      drawMethodBands(ctx, current, size, 1)
+      drawMethodBands(ctx, current, size, 1, compact)
     } else if (fadeProgress >= 1) {
-      drawMethodBands(ctx, next, size, 1)
+      drawMethodBands(ctx, next, size, 1, compact)
     } else {
-      drawMethodBands(ctx, current, size, 1 - fadeProgress)
-      drawMethodBands(ctx, next, size, fadeProgress)
+      drawMethodBands(ctx, current, size, 1 - fadeProgress, compact)
+      drawMethodBands(ctx, next, size, fadeProgress, compact)
     }
 
     return false
@@ -44,11 +48,12 @@ function drawMethodBands(
   ctx: CanvasRenderingContext2D,
   data: MethodPreviewData,
   size: CanvasSize,
-  alpha: number
+  alpha: number,
+  compact: boolean
 ): void {
   if (alpha <= 0.005) return
 
-  // disegno libero (miniature di «Cristallografia»): sostituisce le curve
+  // Disegno libero (miniature di «Teorema di Bloch» e «Cristallografia»): sostituisce le curve
   if (data.draw) {
     ctx.save()
     ctx.globalAlpha = alpha
@@ -60,42 +65,59 @@ function drawMethodBands(
   ctx.save()
   ctx.globalAlpha = alpha
 
-  const padLeft = 24
+  const padLeft = 20
   const padRight = 16
-  const padTop = 24
-  const padBottom = 22
+  // In anteprima il tag del metodo sta in alto a destra: lasciamo respiro sopra le curve
+  const padTop = compact ? Math.min(24, Math.max(18, size.h * 0.22)) : 18
+  const padBottom = compact ? 18 : 24
 
-  const plotW = size.w - padLeft - padRight
-  const plotH = size.h - padTop - padBottom
+  const plotW = Math.max(10, size.w - padLeft - padRight)
+  const plotH = Math.max(10, size.h - padTop - padBottom)
+  const baseY = size.h - padBottom
+
+  // Guide orizzontali leggerissime (stile lavagna) nella vista a riposo
+  if (!compact && plotH >= 80) {
+    ctx.strokeStyle = withAlpha(TOKENS.line, 0.4)
+    ctx.lineWidth = 1
+    for (const frac of [0.33, 0.67]) {
+      const gy = Math.round(padTop + plotH * frac) + 0.5
+      ctx.beginPath()
+      ctx.moveTo(padLeft, gy)
+      ctx.lineTo(size.w - padRight, gy)
+      ctx.stroke()
+    }
+  }
 
   // Linea di base orizzontale
-  ctx.strokeStyle = withAlpha(TOKENS.lineStrong, 0.8)
+  ctx.strokeStyle = withAlpha(TOKENS.lineStrong, 0.85)
   ctx.lineWidth = 1
   ctx.beginPath()
-  ctx.moveTo(padLeft, size.h - padBottom)
-  ctx.lineTo(size.w - padRight, size.h - padBottom)
+  ctx.moveTo(padLeft, Math.round(baseY) + 0.5)
+  ctx.lineTo(size.w - padRight, Math.round(baseY) + 0.5)
   ctx.stroke()
 
-  // Linee di simmetria verticali e etichette k
+  // Linee di simmetria verticali ed etichette k
+  const labelSize = compact ? 9.5 : 10.5
+  const labelY = size.h - (compact ? 4 : 6)
   for (const tick of data.kLabels) {
     const x = padLeft + tick.frac * plotW
-    ctx.strokeStyle = withAlpha(TOKENS.line, 0.6)
+    ctx.strokeStyle = withAlpha(TOKENS.line, 0.65)
     ctx.setLineDash([2, 3])
     ctx.beginPath()
     ctx.moveTo(x, padTop)
-    ctx.lineTo(x, size.h - padBottom)
+    ctx.lineTo(x, baseY)
     ctx.stroke()
 
-    drawMathText(ctx, tick.label, x, size.h - 6, {
+    drawMathText(ctx, tick.label, x, labelY, {
       color: TOKENS.muted,
-      size: 10,
+      size: labelSize,
       align: 'center'
     })
   }
   ctx.setLineDash([])
 
   // Disegno delle bande / rami calcolati
-  ctx.lineWidth = 1.75
+  ctx.lineWidth = compact ? 1.65 : 1.9
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
 
@@ -106,7 +128,7 @@ function drawMethodBands(
     ctx.beginPath()
     for (let i = 0; i < band.length; i++) {
       const x = padLeft + data.kNormalized[i] * plotW
-      const y = size.h - padBottom - ((band[i] - data.eMin) / eSpan) * plotH
+      const y = baseY - ((band[i] - data.eMin) / eSpan) * plotH
       if (i === 0) ctx.moveTo(x, y)
       else ctx.lineTo(x, y)
     }

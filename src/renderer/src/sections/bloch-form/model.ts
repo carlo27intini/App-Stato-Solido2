@@ -11,6 +11,7 @@ import {
   emptyLatticeBands,
   nearlyFreeBands,
   potentialAt,
+  realGaugePhase1D,
   repetitionCells,
   solveCentralEquation1D,
   translationPhase1D,
@@ -46,6 +47,10 @@ export interface BlochFormModel {
   readonly kaRad: number
   /** q ≥ 1 più piccolo con e^{ikqa} = 1 (fino a 48 celle), oppure null. */
   readonly repeatCells: number | null
+  /** Lunghezza d'onda λ = 2π/k in Å e in celle (λ/a); null per k = 0. */
+  readonly wavelength: { readonly angstrom: number; readonly cells: number } | null
+  /** Indice (0-based) del gruppo di bande usato per la scala dell'asse E: 1 (n = 1–2) o 3 (n = 3–4). */
+  readonly bandGroupTop: number
   /** Griglia campionata in unità di celle c ∈ [−0,5, 9,5] e in Å (x = c·a). */
   readonly cellGrid: Float64Array
   readonly xs: Float64Array
@@ -90,14 +95,16 @@ function wrapAngle(theta: number): number {
 
 /**
  * Trasporta la fase globale dall'ultimo stato confermato fino allo stato corrente
- * a piccoli passi in (kFrac, a, vG, v2G), massimizzando la sovrapposizione `blochOverlap1D`.
+ * a piccoli passi in (kFrac, a, vG, v2G), massimizzando la sovrapposizione `blochOverlap1D`
+ * (trasporto di fase φ_tr). A ogni passo la fase è poi avvicinata a quella che rende ψ il più
+ * reale possibile, con peso |z| (`realGaugePhase1D`).
  */
 export function advancePhaseFromAnchor(
   anchor: PhaseAnchor | null,
   target: { readonly a: number; readonly vG: number; readonly v2G: number; readonly kFrac: number; readonly band: number },
   targetSolution: CentralSolution1D
 ): number {
-  if (!anchor || anchor.band !== target.band) return 0
+  if (!anchor || anchor.band !== target.band) return realGaugePhase1D(targetSolution, target.band, 0)
   const dk = target.kFrac - anchor.kFrac
   const da = target.a - anchor.a
   const dvG = target.vG - anchor.vG
@@ -129,15 +136,39 @@ export function advancePhaseFromAnchor(
     if (mag > 1e-6) {
       phase = wrapAngle(phase - Math.atan2(ov.im, ov.re))
     }
+    // Fase globale «il più reale possibile» (|z|·(φ* − φ_tr)): Re ψ non sparisce negli stati stazionari.
+    phase = realGaugePhase1D(currSol, target.band, phase)
     prevSol = currSol
   }
   return phase
 }
 
+/**
+ * Finestra in energia dell'asse E: dipende solo dalle bande (quindi da a, V_G e V_2G) e dal gruppo
+ * di banda scelto, non da k né da n dentro lo stesso gruppo.
+ * Per n = 1–2 copre interamente le bande 1–2 più 3 eV; per n = 3–4 le bande 1–4 più 3 eV.
+ * Con la legenda dell'elettrone libero (angolo in alto a destra) si aggiunge una fascia vuota in alto.
+ */
+export function energyWindow(
+  bands: BandStructure,
+  groupTop: number,
+  withLegendHeadroom: boolean
+): readonly [number, number] {
+  let lowest = Infinity
+  for (const e of bands.energies[0]) lowest = Math.min(lowest, e)
+  let highest = -Infinity
+  for (const e of bands.energies[groupTop]) highest = Math.max(highest, e)
+  const minE = Math.min(-2, Math.floor(lowest - 1))
+  let maxE = Math.ceil(highest + 3)
+  if (withLegendHeadroom) maxE += Math.ceil(0.45 * (maxE - minE))
+  return [minE, maxE]
+}
+
 export function useBlochFormModel(
   shown: Params,
   target: Params,
-  band: number
+  band: number,
+  legendHeadroom = false
 ): BlochFormModel {
   const { a, vG, v2G, kFrac } = shown
   const pw = NUMERICS.planeWaves
@@ -203,13 +234,11 @@ export function useBlochFormModel(
     }
   }, [a, vG, v2G, kFrac, band, state.phase, state.solution])
 
-  const eRange = useMemo<readonly [number, number]>(() => {
-    let lowest = Infinity
-    for (const e of bands.energies[0]) lowest = Math.min(lowest, e)
-    const minE = Math.min(-2, Math.floor(lowest - 1))
-    const maxNeeded = Math.max(20, Math.ceil((state.energy + 4) / 5) * 5)
-    return [minE, maxNeeded]
-  }, [bands, state.energy])
+  const bandGroupTop = band <= 1 ? 1 : 3
+  const eRange = useMemo<readonly [number, number]>(
+    () => energyWindow(bands, bandGroupTop, legendHeadroom),
+    [bands, bandGroupTop, legendHeadroom]
+  )
 
   const repeatCells = useMemo(() => {
     const targetZoneEdge = zoneEdge1D(target.a)
@@ -236,6 +265,11 @@ export function useBlochFormModel(
     translationPhase: state.translationPhase,
     kaRad: state.k * a,
     repeatCells,
+    wavelength:
+      Math.abs(state.k) < 1e-9
+        ? null
+        : { angstrom: (2 * Math.PI) / Math.abs(state.k), cells: (2 * Math.PI) / Math.abs(state.k) / a },
+    bandGroupTop,
     cellGrid: CELL_GRID,
     xs: state.xs,
     visibleEndIndex: VISIBLE_END_INDEX,

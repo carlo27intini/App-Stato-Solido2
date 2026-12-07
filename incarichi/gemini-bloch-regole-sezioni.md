@@ -70,6 +70,35 @@ Ogni incarico del capitolo rimanda a questo file. In caso di conflitto vale l'in
   - Nessuna vista principale sotto ~240 px di altezza a 1100×800.
   - Testi mai sovrapposti; console pulita.
 
+## Lezioni dalla prima sezione (incarichi 30 e 30b)
+Valgono per tutte le sezioni successive del capitolo.
+- **Fase globale di ψ e di u_k.**
+  - Usa `realGaugePhase1D` di `physics/bloch.ts` sopra il trasporto di fase per continuità, come in `sections/bloch-form/model.ts`.
+  - Così Re ψ non sparisce mai, ed è reale al centro e al bordo di zona.
+- **Riferimento per il potenziale.**
+  - Con V_G = −1 eV e a = 3 Å la modulazione di u_k quasi non si vede.
+  - Quando la sezione deve mostrare la forma di u_k, prendi il preset «Figura della dispensa» di `bloch-form`: V_G = −3 eV, V_2G = −1,5 eV.
+  - Con V̄ = 0 le energie possono essere negative: dillo nella guida.
+- **Testi con markup.** Nessuna stringa a schermo, in un tooltip o in un aria-label deve contenere `_`, `^`, `{`, `}` letterali.
+  - Usa KaTeX/`RichText`, oppure i pedici Unicode.
+  - Nei tooltip e negli aria-label usa parole, come «V di G».
+- **Note di stato.** Mettile in una riga ad altezza fissa, riservata anche quando è vuota, così la scena non salta. Scrivi con esattezza che cosa mostra la figura: se il calcolo dà un'onda viaggiante, non chiamarla «reale».
+- **Etichette.** Ogni curva disegnata ha un'etichetta che dice che cosa è (Re, Im, modulo), e le curve tratteggiate hanno una legenda.
+- **Asse E.** Non deve cambiare scala quando cambiano solo k o n dentro lo stesso gruppo di bande.
+- **Prove nel browser.** Prova anche senza `prefers-reduced-motion` e scrivi nel rapporto se non ci sei riuscito.
+
+## Lezioni dalla seconda sezione (incarichi 31 e 31b)
+- **Scritte nei canvas.**
+  - Disegnale dopo curve, archi e frecce, con il fondo.
+  - Riserva il margine per le etichette degli assi: alle tre dimensioni nessuna scritta tocca un'altra o il bordo.
+  - Prova i casi estremi dei parametri (il valore più piccolo e quello più grande di ogni stepper), non solo lo stato iniziale.
+- **Avvisi.** «Non ammesso», «salto», «errore» non prendono il colore di una grandezza (per esempio il corallo di V_G).
+  - Usa i neutri di `TOKENS`.
+  - Distingui con la forma: crocetta, tratteggio, simbolo ≠.
+- **Ciò che lo studente vede deve essere spiegato.** Se la scena mostra qualcosa che sembra contraddire un valore a schermo, una riga di nota lo spiega. Esempio: k = 1,25 π/a, ma un'onda con 3 lobi.
+- **Le animazioni lasciano traccia.** Lo stato finale di un'animazione deve far capire i passi anche a chi non ha visto il movimento (con `prefers-reduced-motion` c'è solo quello).
+- **Grandezza della scena.** L'oggetto principale occupa quasi tutto il suo riquadro: niente figure piccole al centro di un canvas vuoto.
+
 ## Verifica dell'autore
 1. `export PATH="$PWD/.tools/node/bin:$PATH"`, poi `npm run typecheck` e `npm test`. Mai `npx`: su questa macchina si blocca.
 2. Prima di avviare il server di sviluppo controlla con `lsof -i :5173` se ne gira già uno: in quel caso usa quello e non chiuderlo. Altrimenti avvia `npm run dev:web` e chiudilo a fine lavoro.

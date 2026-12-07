@@ -13,7 +13,7 @@ import { RichText, Tex } from '../../ui/tex'
 import { isQuantityId, type QuantityId } from '../../ui/theme'
 import { BandPlot } from '../../viz/BandPlot'
 import { LiveFormula } from '../../viz/LiveFormula'
-import { BlochRealSpace } from './BlochRealSpace'
+import { BlochRealSpace, type PsiPart } from './BlochRealSpace'
 import { DEFINITIONS, MAIN_FORMULA } from './formulas'
 import { NUMERICS, PARAMS, PRESETS } from './manifest'
 import { useBlochFormModel, type BlochFormModel } from './model'
@@ -32,11 +32,33 @@ function hoverQuantity(e: PointerEvent, setHighlight: (q: QuantityId | null) => 
   setHighlight(isQuantityId(q) ? q : null)
 }
 
+/** Coppia di onde piane degeneri per V = 0, in KaTeX, a seconda di k e della banda (indice 0-based). */
+function degeneratePair(kFrac: number, band: number): string {
+  if (Math.abs(kFrac) < 1e-9) {
+    return band <= 2 ? 'e^{iGx}\\ \\text{ed}\\ e^{-iGx}' : 'e^{2iGx}\\ \\text{ed}\\ e^{-2iGx}'
+  }
+  return band <= 1
+    ? 'e^{i\\pi x/a}\\ \\text{ed}\\ e^{-i\\pi x/a}'
+    : 'e^{3i\\pi x/a}\\ \\text{ed}\\ e^{-3i\\pi x/a}'
+}
+
+/**
+ * ψ e u hanno lo stesso colore (famiglia psi) e lo stesso `data-q`: per distinguerle col mouse si legge,
+ * nella sezione, il testo del termine sotto il puntatore (KaTeX consente il solo attributo `data-q`).
+ */
+function psiPartOf(target: EventTarget | null): PsiPart {
+  const term = (target as Element | null)?.closest?.('[data-q="psi"]')
+  if (!term) return null
+  const first = (term.textContent ?? '').trim().charAt(0)
+  return first === 'u' ? 'u' : 'psi'
+}
+
 export function BlochFormSection(): JSX.Element {
   const st = useBlochFormStore()
   const shown = useTweened(st.params, st.transition === 'glide' ? GLIDE : FOLLOW)
-  const model = useBlochFormModel(shown, st.params, st.band)
+  const model = useBlochFormModel(shown, st.params, st.band, st.tools.freeElectron)
   const [hoverCellFrac, setHoverCellFrac] = useState<number | null>(null)
+  const [psiPart, setPsiPart] = useState<PsiPart>(null)
 
   const setHighlight = st.setHighlight
   const onPick = useCallback(
@@ -77,7 +99,7 @@ export function BlochFormSection(): JSX.Element {
   )
 
   const stateNote = model.selection.isDegenerate
-    ? s.scene.noteDegenerate
+    ? s.scene.noteDegenerate(degeneratePair(model.selection.kFrac, model.selection.band))
     : model.selection.isZeroPotential && model.selection.band >= 1
       ? s.scene.noteZeroVHigherBand
       : null
@@ -129,25 +151,25 @@ export function BlochFormSection(): JSX.Element {
     </>
   )
 
-  const realHint = (
-    <>
-      <span>
-        {hoverCellFrac !== null
-          ? s.scene.realHintHover(formatNumber(hoverCellFrac, 2))
-          : s.scene.realHintDefault}
-      </span>
-      {stateNote && (
-        <span className="view-note" data-q={model.selection.isDegenerate ? 'k' : 'psi'}>
-          {' · '}
+  // Riga di testo ad altezza fissa, riservata anche quando è vuota: la scena non salta quando compare la nota.
+  const infoRow = (
+    <div className="bloch-real-info" aria-live="polite">
+      {hoverCellFrac !== null ? (
+        <span>{s.scene.realHintHover(formatNumber(hoverCellFrac, 2))}</span>
+      ) : stateNote ? (
+        <span className="view-note" data-q="psi">
           <RichText text={stateNote} />
         </span>
+      ) : (
+        <span>{s.scene.realHintDefault}</span>
       )}
-    </>
+    </div>
   )
 
   const scene = (
     <div className="bloch-form-scene">
-      <SceneView tag={s.scene.realTag} hint={realHint}>
+      <SceneView tag={s.scene.realTag}>
+        <div className="bloch-real-wrap">
         <BlochRealSpace
           a={model.a}
           k={model.selection.k}
@@ -163,8 +185,11 @@ export function BlochFormSection(): JSX.Element {
           translateActive={st.tools.translate}
           showImag={st.tools.imag}
           highlight={st.highlight}
+          psiPart={psiPart}
           onHoverCellFrac={setHoverCellFrac}
         />
+        {infoRow}
+        </div>
       </SceneView>
       <SceneView tag={s.scene.bandsTag} hint={s.scene.bandsHint}>
         <BandPlot
@@ -195,7 +220,11 @@ export function BlochFormSection(): JSX.Element {
   )
 
   const aside = (
-    <>
+    <div
+      className="bloch-aside"
+      onPointerOverCapture={(e) => setPsiPart(psiPartOf(e.target))}
+      onPointerLeave={() => setPsiPart(null)}
+    >
       <Panel title={s.formula.title} className="formula-panel">
         <LiveFormula
           tex={MAIN_FORMULA}
@@ -206,21 +235,25 @@ export function BlochFormSection(): JSX.Element {
           className="formula-main"
         />
         <div className="formula-defs">
-          {DEFINITIONS.map((tex) => (
-            <LiveFormula
-              key={tex}
-              tex={tex}
-              display={false}
-              highlight={st.highlight}
-              onHighlight={setHighlight}
-              pulse={st.pulse}
-            />
+          {DEFINITIONS.map((lines) => (
+            <div key={lines[0]} className="bloch-def">
+              {lines.map((tex) => (
+                <LiveFormula
+                  key={tex}
+                  tex={tex}
+                  display={false}
+                  highlight={st.highlight}
+                  onHighlight={setHighlight}
+                  pulse={st.pulse}
+                />
+              ))}
+            </div>
           ))}
         </div>
         <Values model={model} st={st} onHighlight={setHighlight} />
       </Panel>
       <GuidePanel guide={s.guide} onHighlight={setHighlight} highlight={st.highlight} />
-    </>
+    </div>
   )
 
   return (
@@ -262,41 +295,72 @@ function Values({
     >
       <dt>{v.waveVector}</dt>
       <dd>
-        <Tex tex="\htmlData{q=k}{k}" /> = <Num value={sel.k} digits={3} width={6} /> Å⁻¹
+        <span className="nowrap">
+          <Tex tex="\htmlData{q=k}{k}" /> = <Num value={sel.k} digits={3} width={6} /> Å⁻¹
+        </span>
         <span className="sub">
           {' = '}
-          <Num value={sel.kFrac} digits={2} width={5} /> π/a
+          <span className="nowrap">
+            <Num value={sel.kFrac} digits={2} width={5} /> π/a
+          </span>
         </span>
       </dd>
 
       <dt>{v.phaseKa}</dt>
       <dd>
-        <Tex tex="\htmlData{q=k}{k}\htmlData{q=a}{a}" /> = <Num value={model.kaRad} digits={3} width={6} /> rad
+        <span className="nowrap">
+          <Tex tex="\htmlData{q=k}{k}\htmlData{q=a}{a}" /> = <Num value={model.kaRad} digits={3} width={6} /> rad
+        </span>
         <span className="sub">
           {' = '}
-          <Num value={kaDeg} digits={degDigits} width={4} />°
+          <span className="nowrap">
+            <Num value={kaDeg} digits={degDigits} width={4} />°
+          </span>
         </span>
       </dd>
 
       <dt>{v.phaseFactor}</dt>
       <dd>
-        <Tex tex="e^{i\htmlData{q=k}{k}\htmlData{q=a}{a}}" /> = <Num value={phaseRe} digits={2} width={5} /> {imSign}{' '}
-        <Num value={imAbs} digits={2} width={4} />
-        <i>i</i>
+        <span className="nowrap">
+          <Tex tex="e^{i\htmlData{q=k}{k}\htmlData{q=a}{a}}" /> = <Num value={phaseRe} digits={2} width={5} />
+        </span>{' '}
+        <span className="nowrap">
+          {imSign} <Num value={imAbs} digits={2} width={4} />
+          <i>i</i>
+        </span>
       </dd>
 
       <dt>{v.energy}</dt>
       <dd>
-        <Tex tex="\htmlData{q=E}{E}" /> = <Num value={sel.energy} digits={2} width={5} /> eV
+        <span className="nowrap">
+          <Tex tex="\htmlData{q=E}{E}" /> = <Num value={sel.energy} digits={2} width={5} /> eV
+        </span>
         <span className="sub">
           {' · '}
-          {v.bandLabel(sel.band + 1)}
+          <span className="nowrap">{v.bandLabel(sel.band + 1)}</span>
         </span>
       </dd>
 
       <dt>{v.repetition}</dt>
-      <dd data-q="psi">
-        {model.repeatCells !== null ? v.repeatYes(model.repeatCells) : v.repeatBeyond}
+      <dd data-q="psi">{model.repeatCells !== null ? v.repeatYes(model.repeatCells) : v.repeatBeyond}</dd>
+
+      <dt>{v.wavelength}</dt>
+      <dd>
+        {model.wavelength ? (
+          <>
+            <span className="nowrap">
+              <Tex tex="\lambda = 2\pi/\htmlData{q=k}{k}" /> = <Num value={model.wavelength.angstrom} digits={1} width={4} /> Å
+            </span>
+            <span className="sub">
+              {' = '}
+              <span className="nowrap">
+                <Num value={model.wavelength.cells} digits={2} width={4} /> {v.wavelengthCells}
+              </span>
+            </span>
+          </>
+        ) : (
+          <span className="sub">{v.wavelengthInfinite}</span>
+        )}
       </dd>
 
       <dt>{v.zoneEdge}</dt>

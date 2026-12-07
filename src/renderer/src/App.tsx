@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type JSX } from 'react'
 import { HomeScreen } from './home/HomeScreen'
+import { LandingScreen } from './home/landing/LandingScreen'
 import { CHAPTERS, SECTIONS, UPCOMING_CHAPTERS } from './sections/registry'
 import { shellStrings } from './strings'
 import { useNavigationStore } from './ui/navigation'
@@ -21,8 +22,12 @@ function useLocationHash(): string {
 }
 
 export function App(): JSX.Element {
-  // All'avvio dell'applicazione mostrare la schermata iniziale (nessuna sezione attiva)
+  // All'avvio dell'applicazione mostrare la presentazione scorrevole; da «Avvia il simulatore»
+  // si passa all'hub dei capitoli (HomeScreen) e da lì alle sezioni interattive.
+  const view = useNavigationStore((s) => s.view)
   const activeSectionId = useNavigationStore((s) => s.activeSectionId)
+  const openSimulator = useNavigationStore((s) => s.openSimulator)
+  const openLanding = useNavigationStore((s) => s.openLanding)
   const setActiveSectionId = useNavigationStore((s) => s.navigateTo)
   const hash = useLocationHash()
 
@@ -35,12 +40,30 @@ export function App(): JSX.Element {
   }
 
   if (!activeSectionId) {
-    return <HomeScreen onSelectSection={setActiveSectionId} />
+    if (view === 'landing') {
+      return (
+        <LandingScreen
+          onLaunchSimulator={openSimulator}
+          onSelectSection={setActiveSectionId}
+        />
+      )
+    }
+    return (
+      <HomeScreen
+        onSelectSection={setActiveSectionId}
+        onBackToLanding={openLanding}
+      />
+    )
   }
 
   const entry = SECTIONS.find((x) => x.id === activeSectionId && x.component)
   if (!entry || !entry.component) {
-    return <HomeScreen onSelectSection={setActiveSectionId} />
+    return (
+      <HomeScreen
+        onSelectSection={setActiveSectionId}
+        onBackToLanding={openLanding}
+      />
+    )
   }
   const Section = entry.component
 

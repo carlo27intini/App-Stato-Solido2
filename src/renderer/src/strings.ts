@@ -3,14 +3,14 @@
 import { SECTIONS } from './sections/registry'
 
 export const shellStrings = {
-  appName: 'Stato Solido',
-  appNote: 'nome provvisorio',
+  appName: 'Fisica dello stato solido',
+  appNote: 'Simulatore interattivo',
   navLabel: 'Capitoli e sezioni',
   upcomingTitle: 'In arrivo',
   unavailableHint: 'Sezione non ancora disponibile',
   openNav: 'Apri l’indice delle sezioni',
   closeNav: 'Chiudi l’indice delle sezioni',
-  goHome: 'Torna alla schermata iniziale',
+  goHome: 'Torna ai capitoli',
   // Calcolata a ogni lettura dal registro (che importa queste stringhe: niente valore fisso).
   get footnote(): string {
     const count = (chapterId: string): string => {
@@ -18,7 +18,7 @@ export const shellStrings = {
       const ready = all.filter((x) => x.component !== null).length
       return `${ready}/${all.length}`
     }
-    return `Capitoli attivi: Teorema di Bloch (${count('bloch')}), Teoria delle bande (${count('bands')}), Cristallografia (${count('crystallography')}), Reticolo reciproco e diffrazione (${count('reciprocal-diffraction')}), Fononi (${count('phonons')}) e Modelli di trasporto (${count('transport')}).`
+    return `Capitoli attivi: Cristallografia (${count('crystallography')}), Reticolo reciproco e diffrazione (${count('reciprocal-diffraction')}), Modelli di trasporto (${count('transport')}), Teorema di Bloch (${count('bloch')}), Teoria delle bande (${count('bands')}) e Fononi (${count('phonons')}).`
   },
   chapters: {
     bloch: 'Teorema di Bloch',

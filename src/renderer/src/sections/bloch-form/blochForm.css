@@ -26,6 +26,50 @@
   cursor: crosshair;
 }
 
+/* canvas + riga di testo ad altezza fissa (riservata anche quando è vuota: la scena non salta) */
+.bloch-real-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.bloch-real-wrap > canvas {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: block;
+}
+
+.bloch-real-info {
+  flex: 0 0 32px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 1px 16px 0;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--dim);
+}
+
+.bloch-real-info .view-note {
+  color: var(--q);
+}
+
+/* il wrapper della colonna destra non cambia l'impaginazione dei pannelli */
+.bloch-aside {
+  display: contents;
+}
+
+/* definizione su due righe volute: nessun a capo dentro una riga */
+.bloch-def {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: nowrap;
+}
+
 .bloch-stepper {
   border: 1px solid transparent;
   border-radius: 8px;

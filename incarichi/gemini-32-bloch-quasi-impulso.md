@@ -42,7 +42,8 @@ Cambiando m (`Stepper` da −2 a 2) le fasce 2 e 3 si trasformano con una transi
 Anche questa fascia resta sopra ~240 px complessivi della vista, a 1100×800.
 
 **Vista 2 — «Bande nello schema periodico»** (canvas proprio con `viz/plot.ts`):
-- le bande E_n(k) per k ∈ [−3π/a, 3π/a], ripetute periodicamente (r. 826, schema a zona periodica);
+- le bande E_n(k) per k ∈ [−5π/a, 5π/a], ripetute periodicamente (r. 826, schema a zona periodica). Servono cinque zone perché k + mG, con k nella prima zona e m da −2 a 2, cade sempre dentro il grafico. Tacche in π/a sui bordi di zona (±1, ±3, ±5);
+- l'asse E fisso per (a, V_G, V_2G): non cambia scala con k, n o m e copre le bande 1–3;
 - la prima zona ombreggiata;
 - i punti k e k + mG dello stato, **alla stessa energia**, uniti da una freccia orizzontale etichettata mG (colore `a`, come G e i bordi di zona in tutte le sezioni a bande);
 - la **sonda di velocità** sul punto in k: tangente alla banda e valore v in 10⁵ m/s, colore `v`;
@@ -52,15 +53,22 @@ Clic o trascinamento sulla curva scelgono k e n; un clic su una copia periodica 
 
 ## Parametri e stato all'apertura
 - **a**: 3 Å.
-- **V_G**: −3…0 eV, default −1.
+- **V_G**: −4…0 eV, default −3.
+- **V_2G**: −2…0 eV, default −1,5.
 - **k**: cursore in π/a, da −1 a 1, default 0,4.
 - **n**: 1–3, default 1.
 - **m**: da −2 a 2, default 0.
 
+Il potenziale di partenza è quello del preset «Figura della dispensa» di `bloch-form` (lezioni del 30 nelle regole comuni). Con V_G = −1 eV i pesi |c_G|² delle onde diverse da quella di partenza sarebbero quasi invisibili, e anche u_{k+mG} e il resto di p̂ψ. Il potenziale e la soluzione si calcolano come in `sections/bloch-form/model.ts`, con `fourier: [V_G, V_2G]`.
+
 `PresetMenu`:
-- «Reticolo vuoto»: V_G = 0;
+- «Reticolo vuoto»: V_G = V_2G = 0;
 - «Bordo di zona»: k = π/a, v = 0;
 - «Flesso»: il k con |v| massima sulla banda 1, calcolato.
+
+**Velocità con V = 0.** Agli incroci del reticolo vuoto (k = 0 per le bande 2–3, k = ±π/a per le bande 1–2 e 3–4) la banda ha uno spigolo. Una derivata numerica simmetrica lì darebbe v = 0, che è sbagliato.
+- Con V_G = V_2G = 0 calcola v = ħq/m₀, con q = k + G l'onda piana dello stato (con V = 0 l'equazione centrale dà un solo c_G di modulo 1: verificato nel 31c).
+- Agli incroci mostra anche la nota degenere, come in `bloch-ring`: «V_G = 0: qui due bande hanno la stessa energia. Sono due stati distinti, le onde e^{iqx} ed e^{−iqx}, con velocità opposte.»
 
 ## Formula viva
 - **Principale:** ψ_k(x) = e^{i(k+G)x} [e^{−iGx} u_k(x)] = ψ_{k+G}(x), quindi E_{k+G} = E_k.
@@ -105,10 +113,12 @@ Colori:
 ## Numeri da controllare a schermo (a = 3 Å)
 - «Reticolo vuoto» (r. 877–880):
   - in k = 0 le energie delle bande 1–3 sono 0; 16,7; 16,7 eV;
-  - in k = π/a le bande 1–2 valgono 4,18 eV, e le 3–4 37,6 eV.
+  - in k = π/a le bande 1–2 valgono 4,18 eV, e la banda 3 37,6 eV.
 - «Reticolo vuoto», banda 1, k = 0,5 π/a: v = 6,06·10⁵ m/s = ħk/m₀; con m = 0 il resto di p̂ψ è nullo.
-- V_G = −1 eV, k = π/a: v = 0 (meno di 0,01·10⁵ m/s).
-- E(k + mG) = E(k) a schermo per m = −2…2, con le stesse cifre.
+- «Reticolo vuoto», banda 1, k = π/a: |v| = 12,1·10⁵ m/s (non 0), con la nota degenere. Il segno dipende da quale delle due onde dà il calcolo.
+- Stato all'apertura (V_G = −3, V_2G = −1,5 eV), k = π/a: v = 0 (meno di 0,01·10⁵ m/s) nelle bande 1, 2 e 3.
+- E(k + mG) = E(k) a schermo per m = −2…2, con le stesse cifre; i cinque punti stanno tutti dentro il grafico.
+- Nel riquadro dei pesi, all'apertura, la seconda barra vale qualche per cento. Scrivi la percentuale sopra le tre barre più alte, così si legge anche quando la barra è bassa.
 
 ## Da evitare
 - «impulso» o «quantità di moto» per ħk;

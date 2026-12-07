@@ -1,20 +1,22 @@
 /**
- * Schermata iniziale dell'applicazione didattica di Fisica dello Stato Solido.
+ * Schermata hub dei capitoli di «Fisica dello stato solido» (aperta da «Avvia il simulatore»
+ * o rientrando dalla barra laterale di una sezione).
  *
- * Mostra in alto il nome dell'app e una riga di presentazione, e sotto
- * la griglia regolare e centrata dei 7 macro-capitoli del corso nell'ordine:
- * 1. Teorema di Bloch (attivo)
- * 2. Teoria delle bande (attivo)
- * 3. Cristallografia (attivo)
- * 4. Reticolo reciproco e diffrazione (attivo)
- * 5. Fononi (attivo)
+ * Mostra la griglia regolare dei 7 macro-capitoli nell'ordine del percorso:
+ * 1. Cristallografia (attivo)
+ * 2. Reticolo reciproco e diffrazione (attivo)
+ * 3. Modelli di trasporto (attivo)
+ * 4. Teorema di Bloch (attivo)
+ * 5. Teoria delle bande (attivo)
  * 6. Semiconduttori (in arrivo)
- * 7. Modelli di trasporto (attivo)
+ * 7. Fononi (attivo)
  */
-import type { JSX } from 'react'
+import type { CSSProperties, JSX } from 'react'
 import { SECTIONS } from '../sections/registry'
 import { shellStrings } from '../strings'
-import { ActiveChapterCard } from './ActiveChapterCard'
+import { ActiveChapterCard, type ActiveChapterSectionSummary } from './ActiveChapterCard'
+import { getBlochPreview, getBlochResting } from './blochPreviews'
+import { getCrystallographyPreview, getCrystallographyResting } from './crystalPreviews'
 import {
   getPhononPreviewCurves,
   getPhononRestingCurves,
@@ -25,145 +27,198 @@ import {
   getTransportPreviewCurves,
   getTransportRestingCurves
 } from './curves'
-import { getBlochPreview, getBlochResting } from './blochPreviews'
-import { getCrystallographyPreview, getCrystallographyResting } from './crystalPreviews'
+import { PROJECT_AUTHORS } from './landing/landingStrings'
 import { homeStrings } from './strings'
 import { UpcomingChapterCard } from './UpcomingChapterCard'
 import './home.css'
 
 interface HomeScreenProps {
   readonly onSelectSection: (sectionId: string) => void
+  readonly onBackToLanding?: () => void
 }
 
-export function HomeScreen({ onSelectSection }: HomeScreenProps): JSX.Element {
-  const blochSections = SECTIONS.filter((s) => s.chapterId === 'bloch').map((s) => ({
+function sectionsFor(chapterId: string): ActiveChapterSectionSummary[] {
+  return SECTIONS.filter((s) => s.chapterId === chapterId).map((s) => ({
     id: s.id,
     title: s.title,
     available: s.component !== null
   }))
-  const bandsSections = SECTIONS.filter((s) => s.chapterId === 'bands').map((s) => ({
-    id: s.id,
-    title: s.title,
-    available: s.component !== null
-  }))
-  const phononSections = SECTIONS.filter((s) => s.chapterId === 'phonons').map((s) => ({
-    id: s.id,
-    title: s.title,
-    available: s.component !== null
-  }))
-  const transportSections = SECTIONS.filter((s) => s.chapterId === 'transport').map((s) => ({
-    id: s.id,
-    title: s.title,
-    available: s.component !== null
-  }))
-  const crystalSections = SECTIONS.filter((s) => s.chapterId === 'crystallography').map((s) => ({
-    id: s.id,
-    title: s.title,
-    available: s.component !== null
-  }))
-  const reciprocalSections = SECTIONS.filter((s) => s.chapterId === 'reciprocal-diffraction').map((s) => ({
-    id: s.id,
-    title: s.title,
-    available: s.component !== null
-  }))
+}
+
+function itemDelayStyle(index: number): CSSProperties {
+  return { '--card-i': index } as CSSProperties
+}
+
+export function HomeScreen({ onSelectSection, onBackToLanding }: HomeScreenProps): JSX.Element {
+  const crystalSections = sectionsFor('crystallography')
+  const reciprocalSections = sectionsFor('reciprocal-diffraction')
+  const transportSections = sectionsFor('transport')
+  const blochSections = sectionsFor('bloch')
+  const bandsSections = sectionsFor('bands')
+  const phononSections = sectionsFor('phonons')
+
+  const activeGroups = [
+    crystalSections,
+    reciprocalSections,
+    transportSections,
+    blochSections,
+    bandsSections,
+    phononSections
+  ]
+  const activeChaptersCount = activeGroups.filter((g) => g.some((s) => s.available !== false)).length
+  const totalReadySections = activeGroups.reduce(
+    (sum, g) => sum + g.filter((s) => s.available !== false).length,
+    0
+  )
 
   return (
     <div className="home-screen">
-      <header className="home-header">
-        <h1 className="home-title">{shellStrings.appName}</h1>
-        <p className="home-subtitle">{homeStrings.appSubtitle}</p>
-      </header>
-
-      <main className="home-content">
-        <div className="home-grid" role="list" aria-label="Macro-capitoli del corso">
-          {/* 1. Teorema di Bloch (attivo, incarico 30) */}
-          <div role="listitem" className="home-grid-item">
-            <ActiveChapterCard
-              title={shellStrings.chapters.bloch}
-              sectionsCount={homeStrings.sectionsCountFor(blochSections.length)}
-              sections={blochSections}
-              onSelect={onSelectSection}
-              getResting={getBlochResting}
-              getPreview={getBlochPreview}
-              accentQuantity="psi"
-            />
+      <div className="home-container">
+        <header className="home-header">
+          <div className="home-header-lead">
+            <div className="home-title-row">
+              <h1 className="home-title">{shellStrings.appName}</h1>
+              {onBackToLanding && (
+                <button type="button" className="home-back-btn" onClick={onBackToLanding}>
+                  <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <path
+                      d="M11.5 7H2.5M2.5 7L6.25 3.25M2.5 7L6.25 10.75"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  <span>{homeStrings.backToLandingLabel}</span>
+                </button>
+              )}
+            </div>
+            <p className="home-subtitle">{homeStrings.appSubtitle}</p>
           </div>
-
-          {/* 2. Teoria delle bande (attivo) */}
-          <div role="listitem" className="home-grid-item">
-            <ActiveChapterCard
-              title={shellStrings.chapters.bands}
-              sectionsCount={homeStrings.sectionsCountFor(bandsSections.length)}
-              sections={bandsSections}
-              onSelect={onSelectSection}
-              getResting={getRestingCurves}
-              getPreview={getPreviewCurves}
-              accentQuantity="E"
-            />
+          <div className="home-header-meta">
+            <div className="home-stats num">
+              <span>{homeStrings.statsChapters(activeChaptersCount)}</span>
+              <span className="home-stats-sep" aria-hidden="true">
+                ·
+              </span>
+              <span>{homeStrings.statsSections(totalReadySections)}</span>
+            </div>
+            <p className="home-global-hint">{homeStrings.previewGlobalHint}</p>
           </div>
+        </header>
 
-          {/* 2. Cristallografia (attivo, incarico 18): miniature disegnate a mano, una per sezione */}
-          <div role="listitem" className="home-grid-item">
-            <ActiveChapterCard
-              title={shellStrings.chapters.crystallography}
-              sectionsCount={homeStrings.sectionsCountFor(crystalSections.length)}
-              sections={crystalSections}
-              onSelect={onSelectSection}
-              getResting={getCrystallographyResting}
-              getPreview={getCrystallographyPreview}
-              accentQuantity="a"
-            />
-          </div>
+        <main className="home-content">
+          <div className="home-grid" role="list" aria-label={homeStrings.gridAriaLabel}>
+            {/* 01. Cristallografia (attivo) */}
+            <div role="listitem" className="home-grid-item" style={itemDelayStyle(0)}>
+              <ActiveChapterCard
+                indexLabel="01"
+                title={shellStrings.chapters.crystallography}
+                sectionsCount={homeStrings.sectionsCountFor(crystalSections.length)}
+                sections={crystalSections}
+                formulaTex={homeStrings.chapterFormulas.crystallography}
+                onSelect={onSelectSection}
+                getResting={getCrystallographyResting}
+                getPreview={getCrystallographyPreview}
+                accentQuantity="a"
+              />
+            </div>
 
-          {/* 3. Reticolo reciproco e diffrazione (attivo, incarico 18): diffrattogramma del Si e curve */}
-          <div role="listitem" className="home-grid-item">
-            <ActiveChapterCard
-              title={shellStrings.chapters.reciprocal}
-              sectionsCount={homeStrings.sectionsCountFor(reciprocalSections.length)}
-              sections={reciprocalSections}
-              onSelect={onSelectSection}
-              getResting={getReciprocalRestingCurves}
-              getPreview={getReciprocalPreviewCurves}
-              accentQuantity="k"
-            />
-          </div>
+            {/* 02. Reticolo reciproco e diffrazione (attivo) */}
+            <div role="listitem" className="home-grid-item" style={itemDelayStyle(1)}>
+              <ActiveChapterCard
+                indexLabel="02"
+                title={shellStrings.chapters.reciprocal}
+                sectionsCount={homeStrings.sectionsCountFor(reciprocalSections.length)}
+                sections={reciprocalSections}
+                formulaTex={homeStrings.chapterFormulas.reciprocal}
+                onSelect={onSelectSection}
+                getResting={getReciprocalRestingCurves}
+                getPreview={getReciprocalPreviewCurves}
+                accentQuantity="k"
+              />
+            </div>
 
-          {/* 4. Fononi (attivo) */}
-          <div role="listitem" className="home-grid-item">
-            <ActiveChapterCard
-              title={shellStrings.chapters.phonons}
-              sectionsCount={homeStrings.sectionsCountFor(phononSections.length)}
-              sections={phononSections}
-              onSelect={onSelectSection}
-              getResting={getPhononRestingCurves}
-              getPreview={getPhononPreviewCurves}
-              accentQuantity="omega"
-            />
-          </div>
+            {/* 03. Modelli di trasporto (attivo) */}
+            <div role="listitem" className="home-grid-item" style={itemDelayStyle(2)}>
+              <ActiveChapterCard
+                indexLabel="03"
+                title={shellStrings.chapters.transport}
+                sectionsCount={homeStrings.sectionsCountFor(transportSections.length)}
+                sections={transportSections}
+                formulaTex={homeStrings.chapterFormulas.transport}
+                onSelect={onSelectSection}
+                getResting={getTransportRestingCurves}
+                getPreview={getTransportPreviewCurves}
+                accentQuantity="sigma"
+              />
+            </div>
 
-          {/* 5. Semiconduttori (in arrivo) */}
-          <div role="listitem" className="home-grid-item">
-            <UpcomingChapterCard
-              id="semiconductors"
-              title={shellStrings.upcoming[0]}
-              sketchKind="semiconductors"
-            />
-          </div>
+            {/* 04. Teorema di Bloch (attivo) */}
+            <div role="listitem" className="home-grid-item" style={itemDelayStyle(3)}>
+              <ActiveChapterCard
+                indexLabel="04"
+                title={shellStrings.chapters.bloch}
+                sectionsCount={homeStrings.sectionsCountFor(blochSections.length)}
+                sections={blochSections}
+                formulaTex={homeStrings.chapterFormulas.bloch}
+                onSelect={onSelectSection}
+                getResting={getBlochResting}
+                getPreview={getBlochPreview}
+                accentQuantity="psi"
+              />
+            </div>
 
-          {/* 6. Modelli di trasporto (attivo) */}
-          <div role="listitem" className="home-grid-item">
-            <ActiveChapterCard
-              title={shellStrings.chapters.transport}
-              sectionsCount={homeStrings.sectionsCountFor(transportSections.length)}
-              sections={transportSections}
-              onSelect={onSelectSection}
-              getResting={getTransportRestingCurves}
-              getPreview={getTransportPreviewCurves}
-              accentQuantity="sigma"
-            />
+            {/* 05. Teoria delle bande (attivo) */}
+            <div role="listitem" className="home-grid-item" style={itemDelayStyle(4)}>
+              <ActiveChapterCard
+                indexLabel="05"
+                title={shellStrings.chapters.bands}
+                sectionsCount={homeStrings.sectionsCountFor(bandsSections.length)}
+                sections={bandsSections}
+                formulaTex={homeStrings.chapterFormulas.bands}
+                onSelect={onSelectSection}
+                getResting={getRestingCurves}
+                getPreview={getPreviewCurves}
+                accentQuantity="E"
+              />
+            </div>
+
+            {/* 06. Semiconduttori (in arrivo) */}
+            <div role="listitem" className="home-grid-item" style={itemDelayStyle(5)}>
+              <UpcomingChapterCard
+                id="semiconductors"
+                indexLabel="06"
+                title={shellStrings.upcoming[0]}
+                formulaTex={homeStrings.chapterFormulas.semiconductors}
+                sketchKind="semiconductors"
+              />
+            </div>
+
+            {/* 07. Fononi (attivo) */}
+            <div role="listitem" className="home-grid-item" style={itemDelayStyle(6)}>
+              <ActiveChapterCard
+                indexLabel="07"
+                title={shellStrings.chapters.phonons}
+                sectionsCount={homeStrings.sectionsCountFor(phononSections.length)}
+                sections={phononSections}
+                formulaTex={homeStrings.chapterFormulas.phonons}
+                onSelect={onSelectSection}
+                getResting={getPhononRestingCurves}
+                getPreview={getPhononPreviewCurves}
+                accentQuantity="omega"
+              />
+            </div>
           </div>
-        </div>
-      </main>
+        </main>
+
+        <footer className="home-colophon" aria-label={homeStrings.creditsPrefix}>
+          <span className="home-colophon-label">{homeStrings.creditsPrefix}</span>
+          <span className="home-colophon-names">
+            {PROJECT_AUTHORS.map((a) => a.fullName).join(' · ')}
+          </span>
+        </footer>
+      </div>
     </div>
   )
 }

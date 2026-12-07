@@ -1,11 +1,35 @@
 /*
- * Stile della schermata iniziale:
- * - Lavagna animata: fondo scuro piatto (--bg, --panel), linee nette (--line),
- *   nessuna ombra né sfumature decorative.
- * - Riquadro attivo Teoria delle bande: bordo --focus al passaggio e al fuoco.
- * - Riquadri bloccati «in arrivo»: attenuati, non cliccabili, stessa forma e misura.
- * - Griglia: 3 colonne per larghezze >= 1100 px, 2 colonne a 800 px.
+ * Stile della schermata iniziale («Stato Solido»):
+ * - Lavagna animata: fondo scuro piatto (--bg, --panel, --raised), linee nette (--line),
+ *   nessun bagliore, nessuna ombra, nessun gradiente decorativo.
+ * - Un colore = una grandezza fisica: ogni card attiva porta data-q="<grandezza>" e
+ *   usa var(--q) per la tacca d'indice, il bordo al passaggio, la barra di permanenza 2 s
+ *   e l'evidenziazione in anteprima.
+ * - Bordi allineati: testata e griglia condividono esattamente lo stesso binario max 1280 px.
+ * - Zero scorrimento verticale da 1100×800 in su.
  */
+
+@keyframes home-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes preview-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
 .home-screen {
   width: 100%;
@@ -14,46 +38,126 @@
   overflow-x: hidden;
   background: var(--bg);
   color: var(--text);
-  padding: 20px 24px 20px;
+  padding: 20px 28px;
   display: flex;
   flex-direction: column;
   align-items: center;
   box-sizing: border-box;
 }
 
+.home-container {
+  width: 100%;
+  max-width: 1280px;
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Testata allineata ai bordi della griglia ---------- */
+
 .home-header {
-  text-align: center;
-  max-width: 820px;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-bottom: 12px;
   margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  animation: home-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.home-header-lead {
+  min-width: 0;
+}
+
+.home-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
 }
 
 .home-title {
-  margin: 0 0 4px;
-  font-size: 24px;
+  margin: 0;
+  font-size: 22px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
   color: var(--text);
+}
+
+.home-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color 140ms ease,
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+.home-back-btn:hover {
+  color: var(--text);
+  border-color: var(--muted);
+  background: var(--raised);
 }
 
 .home-subtitle {
   margin: 0;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--muted);
-  line-height: 1.5;
+  line-height: 1.4;
 }
+
+.home-header-meta {
+  text-align: right;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.home-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-soft);
+}
+
+.home-stats-sep {
+  color: var(--dim);
+}
+
+.home-global-hint {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--dim);
+  line-height: 1.35;
+}
+
+/* ---------- Griglia 7 capitoli: 4+3 (>=1100px), 2 col (640-1099px), 1 col (<640px) ---------- */
 
 .home-content {
   width: 100%;
-  max-width: 1280px;
-  display: flex;
-  justify-content: center;
 }
 
-/* Griglia centratura e colonne: 2 colonne (640–1099 px, settimo centrato), 4 + 3 (>= 1100 px) */
 .home-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  gap: 14px;
   width: 100%;
 }
 
@@ -61,6 +165,8 @@
   grid-column: span 2;
   display: flex;
   min-width: 0;
+  animation: home-enter 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(45ms + var(--card-i, 0) * 32ms);
 }
 
 .home-grid-item:nth-child(7) {
@@ -70,6 +176,7 @@
 @media (min-width: 1100px) {
   .home-grid {
     grid-template-columns: repeat(8, 1fr);
+    gap: 16px;
   }
 
   .home-grid-item {
@@ -85,7 +192,24 @@
   }
 }
 
+@media (max-width: 820px) {
+  .home-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .home-header-meta {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
 @media (max-width: 639px) {
+  .home-screen {
+    padding: 16px;
+  }
+
   .home-grid {
     grid-template-columns: 1fr;
   }
@@ -97,45 +221,89 @@
   }
 }
 
-/* Riquadro capitolo comune: misura e proporzioni uniformi */
+/* ---------- Riquadro capitolo unificato (attivi + in arrivo) ---------- */
+
 .chapter-card {
   width: 100%;
-  height: 356px;
+  height: 352px;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 8px;
   display: flex;
   flex-direction: column;
-  padding: 14px 16px;
+  padding: 13px 15px 12px;
   text-align: left;
   position: relative;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  overflow: hidden;
   user-select: none;
   box-sizing: border-box;
   outline: none;
+  transition:
+    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Riquadro attivo «Teoria delle bande» */
-.chapter-card.is-active {
+/* Pulsante primario trasparente che copre la card (zero annidamento ARIA) */
+.card-primary-trigger {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
   cursor: pointer;
-  background: var(--panel);
 }
 
-.chapter-card.is-active:hover,
-.chapter-card.is-active.is-engaged {
-  border-color: var(--focus);
-}
-
-.chapter-card.is-active:focus-visible {
+.card-primary-trigger:focus-visible {
   outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline-offset: -2px;
+}
+
+/* Gli elementi visivi a riposo lasciano passare i clic al pulsante primario */
+.card-meta,
+.card-title,
+.card-canvas-wrap,
+.card-footer,
+.card-dwell-bar {
+  pointer-events: none;
+}
+
+/* Hover e pressione solo su puntatori fini (nessun lift su card bloccata) */
+@media (hover: hover) and (pointer: fine) {
+  .chapter-card.is-active:hover {
+    transform: translateY(-2px);
+    background: color-mix(in srgb, var(--raised) 55%, var(--panel));
+    border-color: color-mix(in srgb, var(--q, var(--focus)) 62%, var(--line-strong));
+  }
+
+  .chapter-card.is-active:hover .card-enter-arrow {
+    color: var(--q, var(--text));
+    transform: translateX(3px);
+  }
+}
+
+.chapter-card.is-active.is-engaged {
+  border-color: color-mix(in srgb, var(--q, var(--focus)) 62%, var(--line-strong));
+}
+
+.chapter-card.is-active:has(.card-primary-trigger:active) {
+  transform: translateY(0) scale(0.992);
+  transition-duration: 90ms;
+}
+
+.chapter-card.is-active:has(.card-primary-trigger:focus-visible) {
   border-color: var(--focus);
 }
 
-/* Riquadri bloccati «in arrivo» */
+/* Card «in arrivo»: identica geometria, stile attenuato, immobile */
 .chapter-card.is-upcoming {
   cursor: not-allowed;
-  background: color-mix(in srgb, var(--panel) 55%, var(--bg));
+  background: color-mix(in srgb, var(--panel) 52%, var(--bg));
   border-color: var(--line);
 }
 
@@ -144,49 +312,55 @@
   outline-offset: 2px;
 }
 
-/* Testata della scheda: altezza minima sufficiente a 2 righe per allineare tutti i canvas */
-.card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 10px;
-  min-height: 42px;
-}
+/* ---------- Meta bar superiore (indice + pillola stato) ---------- */
 
-.card-title-group {
+.card-meta {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  width: 100%;
   gap: 8px;
+  height: 20px;
+  margin-bottom: 6px;
+  flex: none;
 }
 
-.card-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text);
-  line-height: 1.3;
+.card-index {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--dim);
+  letter-spacing: 0.04em;
 }
 
-.is-upcoming .card-title {
-  color: var(--text-soft);
-  opacity: 0.5;
+.card-accent-tick {
+  width: 2px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--q, var(--line-strong));
+  display: inline-block;
+  flex: none;
+}
+
+.is-upcoming .card-accent-tick {
+  background: var(--line-strong);
 }
 
 .card-badge {
   font-size: 11px;
   font-weight: 500;
-  padding: 2px 7px;
+  padding: 1px 7px;
   border-radius: 4px;
   white-space: nowrap;
   letter-spacing: 0.02em;
+  line-height: 1.5;
 }
 
 .is-active-badge {
-  background: var(--raised);
+  background: color-mix(in srgb, var(--q, var(--q-E)) 9%, var(--raised));
   color: var(--q, var(--q-E));
-  border: 1px solid var(--line-strong);
+  border: 1px solid color-mix(in srgb, var(--q, var(--q-E)) 32%, var(--line));
 }
 
 .is-upcoming-badge {
@@ -198,39 +372,50 @@
   letter-spacing: 0.06em;
 }
 
-/* Riquadro canvas per miniature e schizzi */
+/* ---------- Titolo a piena larghezza ---------- */
+
+.card-title {
+  margin: 0 0 10px;
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  line-height: 1.25;
+  min-height: 22px;
+  display: flex;
+  align-items: flex-start;
+  flex: none;
+}
+
+.is-upcoming .card-title {
+  color: var(--text-soft);
+  opacity: 0.55;
+}
+
+/* ---------- Stage: canvas + footer a riposo oppure elenco sezioni in anteprima ---------- */
+
+.card-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
 .card-canvas-wrap {
   position: relative;
   width: 100%;
-  height: 124px;
+  flex: 1 1 0;
+  min-height: 82px;
   background: var(--raised);
   border: 1px solid var(--line);
   border-radius: 6px;
   overflow: hidden;
-  margin-bottom: 10px;
-  flex: none;
 }
 
-/* riquadri bloccati: ombreggiati immagine, titolo e testo; restano a piena opacità il bordo e la scritta «in arrivo» */
 .is-upcoming .card-canvas-wrap {
   background: var(--bg);
-  opacity: 0.4;
-}
-
-.is-upcoming .card-body {
-  opacity: 0.5;
-}
-
-/* riquadro attivo: la miniatura prende lo spazio sotto di sé; il corpo ha l'altezza dell'elenco dell'anteprima */
-.chapter-card.is-active .card-canvas-wrap {
-  flex: 1 1 0;
-  height: auto;
-  min-height: 112px;
-}
-
-.chapter-card.is-active .card-body {
-  flex: none;
-  height: 128px;
+  opacity: 0.42;
 }
 
 .card-canvas-wrap canvas {
@@ -241,94 +426,104 @@
   display: block;
 }
 
-/* Badge del metodo mostrato durante l'anteprima ciclica */
+/* Badge del metodo attivo sul canvas durante l'anteprima */
 .preview-method-tag {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  background: color-mix(in srgb, var(--panel) 90%, transparent);
-  border: 1px solid var(--line-strong);
+  top: 5px;
+  right: 5px;
+  max-width: calc(100% - 10px);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--q, var(--line-strong)) 38%, var(--line-strong));
   border-radius: 4px;
-  padding: 2px 6px;
-  font-size: 11px;
+  padding: 1px 6px;
+  font-size: 10.5px;
+  line-height: 1.45;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   color: var(--text);
   pointer-events: none;
 }
 
 .preview-method-tag .method-num {
-  color: var(--dim);
+  color: var(--muted);
   font-size: 10px;
+  flex: none;
 }
 
 .preview-method-tag .method-name {
-  color: var(--focus);
+  color: var(--q, var(--focus));
   font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Corpo inferiore della scheda */
-.card-body {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
+/* ---------- Footer a riposo: formula firma KaTeX + freccia ---------- */
 
-.card-resting-info {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
-}
-
-.card-summary {
-  margin: 0;
-  font-size: 12.5px;
-  color: var(--muted);
-  line-height: 1.45;
-}
-
-.is-upcoming .card-summary {
-  color: var(--dim);
-}
-
-.card-hover-prompt {
+.card-footer {
+  flex: none;
+  height: 30px;
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: auto;
-  padding-top: 6px;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.card-formula {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--text-soft);
+}
+
+.chapter-card .card-formula .katex {
+  font-size: 1.02em;
+  color: var(--text-soft);
+}
+
+.chapter-card .card-formula .katex [data-q] {
+  color: var(--q);
+}
+
+.is-upcoming .card-footer {
+  opacity: 0.5;
+}
+
+.card-enter-arrow {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--dim);
+  transition:
+    transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card-upcoming-note {
+  flex: none;
   font-size: 11px;
-}
-
-.prompt-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--dim);
-  display: inline-block;
-  transition: background-color 0.2s ease;
-}
-
-.chapter-card.is-active.is-engaged .prompt-dot {
-  background: var(--focus);
-}
-
-.card-status-note {
-  margin-top: auto;
-  padding-top: 6px;
   color: var(--dim);
-  font-size: 11px;
+  white-space: nowrap;
 }
 
-/* Elenco delle sezioni mostrato durante l'anteprima */
+/* ---------- Elenco sezioni in anteprima (dopo 2 s, cliccabile) ---------- */
+
 .card-preview-sections {
+  flex: none;
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  height: 100%;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  animation: preview-rise 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .preview-sections-list {
@@ -337,40 +532,85 @@
   padding: 0;
   display: flex;
   flex-direction: column;
+  gap: 2px;
+}
+
+.card-preview-sections[data-dense='true'] .preview-sections-list {
   gap: 1px;
-  flex: 1;
-  justify-content: space-between;
 }
 
 .preview-section-item {
   display: flex;
-  align-items: baseline;
-  gap: 6px;
-  font-size: 10.5px;
-  line-height: 1.12;
-  color: var(--muted);
-  padding: 0 4px;
-  border-radius: 3px;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  min-width: 0;
 }
 
-.preview-section-item.is-current {
+.preview-section-btn,
+.preview-section-static {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 3px 6px;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: left;
+  min-width: 0;
+  transition:
+    color 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.card-preview-sections[data-dense='true'] .preview-section-btn,
+.card-preview-sections[data-dense='true'] .preview-section-static {
+  padding: 1.5px 6px;
+  font-size: 11.5px;
+  line-height: 1.2;
+}
+
+.preview-section-btn {
+  cursor: pointer;
+}
+
+.preview-section-btn:hover,
+.preview-section-btn:focus-visible {
+  color: var(--text);
+  background: var(--raised);
+  border-left-color: var(--q, var(--focus));
+}
+
+.preview-section-btn:focus-visible {
+  outline: 1.5px solid var(--focus);
+  outline-offset: -1px;
+}
+
+.preview-section-item.is-current .preview-section-btn,
+.preview-section-item.is-current .preview-section-static {
   color: var(--text);
   font-weight: 500;
   background: var(--raised);
-  border-left: 2px solid var(--focus);
-  padding-left: 6px;
+  border-left-color: var(--q, var(--focus));
+}
+
+.preview-section-item.is-unavailable .preview-section-static {
+  color: var(--dim);
 }
 
 .preview-section-item .section-index {
   color: var(--dim);
-  font-size: 11px;
+  font-size: 10.5px;
   width: 14px;
   flex: none;
 }
 
-.preview-section-item.is-current .section-index {
-  color: var(--focus);
+.preview-section-item.is-current .section-index,
+.preview-section-btn:hover .section-index {
+  color: var(--q, var(--focus));
 }
 
 .preview-section-item .section-title {
@@ -380,19 +620,89 @@
 }
 
 .reduced-motion-hint {
-  margin-top: 6px;
-  font-size: 11px;
+  margin-top: 4px;
+  font-size: 10.5px;
   color: var(--dim);
+  line-height: 1.25;
 }
 
-/* Compattazione su viewport 1100×800 (nessuno scorrimento verticale da 1100×800 in su) */
+/* ---------- Linea di permanenza 2 s sul bordo inferiore (GPU-only) ---------- */
+
+.card-dwell-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--q, var(--focus));
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  transition:
+    transform 120ms ease-out,
+    opacity 120ms ease-out;
+}
+
+.chapter-card.is-active.is-engaged:not(.is-previewing) .card-dwell-bar {
+  transform: scaleX(1);
+  opacity: 0.9;
+  transition:
+    transform 2000ms linear,
+    opacity 140ms ease-out;
+}
+
+.chapter-card.is-active.is-previewing .card-dwell-bar {
+  transform: scaleX(1);
+  opacity: 0.7;
+  transition: opacity 150ms ease-out;
+}
+
+/* ---------- Colophon crediti discreto in fondo all'hub ---------- */
+
+.home-colophon {
+  width: 100%;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+.home-colophon-label {
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.home-colophon-names {
+  color: var(--muted);
+}
+
+/* ---------- Compattazione su viewport 1100×800 (zero scroll verticale) ---------- */
+
 @media (min-width: 1100px) and (max-height: 860px) {
   .home-screen {
     padding: 12px 24px;
   }
 
   .home-header {
+    padding-bottom: 8px;
     margin-bottom: 10px;
+  }
+
+  .home-title {
+    font-size: 20px;
+  }
+
+  .home-subtitle {
+    font-size: 13px;
   }
 
   .home-grid {
@@ -400,36 +710,68 @@
   }
 
   .chapter-card {
-    height: 332px;
-    padding: 12px 14px;
+    height: 326px;
+    padding: 11px 13px 10px;
   }
 
-  .card-head {
+  .home-colophon {
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+
+  .card-meta {
+    margin-bottom: 5px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    min-height: 20px;
     margin-bottom: 8px;
   }
 
-  .card-canvas-wrap {
-    margin-bottom: 8px;
+  .card-stage {
+    gap: 7px;
   }
 
-  .chapter-card.is-active .card-canvas-wrap {
-    min-height: 110px;
+  .card-footer {
+    height: 28px;
+    padding-top: 6px;
   }
 
-  .chapter-card.is-active .card-body {
-    height: 114px;
+  .card-preview-sections[data-dense='true'] .preview-section-btn,
+  .card-preview-sections[data-dense='true'] .preview-section-static {
+    padding: 1px 5px;
+    font-size: 11px;
+    line-height: 1.18;
   }
 }
 
+/* ---------- Rispetto di prefers-reduced-motion ---------- */
+
 @media (prefers-reduced-motion: reduce) {
-  /* con «riduci movimento» sotto l'elenco compare anche l'avviso: serve una riga in più */
-  .chapter-card.is-active .card-body {
-    height: 140px;
+  .home-header,
+  .home-grid-item,
+  .card-preview-sections {
+    animation: none !important;
   }
 
   .chapter-card,
-  .preview-section-item,
-  .prompt-dot {
+  .card-enter-arrow,
+  .preview-section-btn,
+  .card-dwell-bar {
     transition: none !important;
+  }
+
+  .chapter-card.is-active:hover {
+    transform: none;
+  }
+
+  .chapter-card.is-active:hover .card-enter-arrow {
+    transform: none;
+  }
+
+  .chapter-card.is-active.is-engaged:not(.is-previewing) .card-dwell-bar {
+    transform: scaleX(0);
+    opacity: 0;
   }
 }

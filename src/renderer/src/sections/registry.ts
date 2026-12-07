@@ -59,26 +59,6 @@ export const SECTIONS: readonly SectionEntry[] = [
 
 export const CHAPTERS: readonly NavChapter[] = [
   {
-    id: 'bloch',
-    title: s.chapters.bloch,
-    accentQuantity: 'psi',
-    sections: SECTIONS.filter((x) => x.chapterId === 'bloch').map((x) => ({
-      id: x.id,
-      title: x.title,
-      available: x.component !== null
-    }))
-  },
-  {
-    id: 'bands',
-    title: s.chapters.bands,
-    accentQuantity: 'E',
-    sections: SECTIONS.filter((x) => x.chapterId === 'bands').map((x) => ({
-      id: x.id,
-      title: x.title,
-      available: x.component !== null
-    }))
-  },
-  {
     id: 'crystallography',
     title: s.chapters.crystallography,
     accentQuantity: 'a',
@@ -99,20 +79,40 @@ export const CHAPTERS: readonly NavChapter[] = [
     }))
   },
   {
-    id: 'phonons',
-    title: s.chapters.phonons,
-    accentQuantity: 'omega',
-    sections: SECTIONS.filter((x) => x.chapterId === 'phonons').map((x) => ({
+    id: 'transport',
+    title: s.chapters.transport,
+    accentQuantity: 'sigma',
+    sections: SECTIONS.filter((x) => x.chapterId === 'transport').map((x) => ({
       id: x.id,
       title: x.title,
       available: x.component !== null
     }))
   },
   {
-    id: 'transport',
-    title: s.chapters.transport,
-    accentQuantity: 'sigma',
-    sections: SECTIONS.filter((x) => x.chapterId === 'transport').map((x) => ({
+    id: 'bloch',
+    title: s.chapters.bloch,
+    accentQuantity: 'psi',
+    sections: SECTIONS.filter((x) => x.chapterId === 'bloch').map((x) => ({
+      id: x.id,
+      title: x.title,
+      available: x.component !== null
+    }))
+  },
+  {
+    id: 'bands',
+    title: s.chapters.bands,
+    accentQuantity: 'E',
+    sections: SECTIONS.filter((x) => x.chapterId === 'bands').map((x) => ({
+      id: x.id,
+      title: x.title,
+      available: x.component !== null
+    }))
+  },
+  {
+    id: 'phonons',
+    title: s.chapters.phonons,
+    accentQuantity: 'omega',
+    sections: SECTIONS.filter((x) => x.chapterId === 'phonons').map((x) => ({
       id: x.id,
       title: x.title,
       available: x.component !== null
@@ -134,20 +134,6 @@ export interface ChapterEntry {
 
 export const ALL_CHAPTERS: readonly ChapterEntry[] = [
   {
-    id: 'bloch',
-    title: s.chapters.bloch,
-    status: 'active',
-    sectionsCount: SECTIONS.filter((x) => x.chapterId === 'bloch').length,
-    defaultSectionId: 'bloch-form'
-  },
-  {
-    id: 'bands',
-    title: s.chapters.bands,
-    status: 'active',
-    sectionsCount: SECTIONS.filter((x) => x.chapterId === 'bands').length,
-    defaultSectionId: 'empty-lattice'
-  },
-  {
     id: 'crystallography',
     title: s.chapters.crystallography,
     status: 'active',
@@ -162,11 +148,25 @@ export const ALL_CHAPTERS: readonly ChapterEntry[] = [
     defaultSectionId: 'recip-bragg'
   },
   {
-    id: 'phonons',
-    title: s.chapters.phonons,
+    id: 'transport',
+    title: s.chapters.transport,
     status: 'active',
-    sectionsCount: SECTIONS.filter((x) => x.chapterId === 'phonons').length,
-    defaultSectionId: 'phonon-monatomic'
+    sectionsCount: SECTIONS.filter((x) => x.chapterId === 'transport').length,
+    defaultSectionId: 'transport-drude'
+  },
+  {
+    id: 'bloch',
+    title: s.chapters.bloch,
+    status: 'active',
+    sectionsCount: SECTIONS.filter((x) => x.chapterId === 'bloch').length,
+    defaultSectionId: 'bloch-form'
+  },
+  {
+    id: 'bands',
+    title: s.chapters.bands,
+    status: 'active',
+    sectionsCount: SECTIONS.filter((x) => x.chapterId === 'bands').length,
+    defaultSectionId: 'empty-lattice'
   },
   {
     id: 'semiconductors',
@@ -174,11 +174,11 @@ export const ALL_CHAPTERS: readonly ChapterEntry[] = [
     status: 'upcoming'
   },
   {
-    id: 'transport',
-    title: s.chapters.transport,
+    id: 'phonons',
+    title: s.chapters.phonons,
     status: 'active',
-    sectionsCount: SECTIONS.filter((x) => x.chapterId === 'transport').length,
-    defaultSectionId: 'transport-drude'
+    sectionsCount: SECTIONS.filter((x) => x.chapterId === 'phonons').length,
+    defaultSectionId: 'phonon-monatomic'
   }
 ]
 

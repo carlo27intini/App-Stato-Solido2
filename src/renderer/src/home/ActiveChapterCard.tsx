@@ -1,17 +1,20 @@
 /**
- * Riquadro attivo di un capitolo del corso (es. «Teoria delle bande», «Fononi»).
+ * Riquadro attivo di un capitolo del corso.
  *
- * - A riposo: titolo, badge con numero di sezioni, miniatura ferma calcolata da `getResting`.
+ * - A riposo: indice capitolo + tacca colore della grandezza fisica, pillola numero
+ *   sezioni, titolo a piena larghezza, canvas ampio calcolato da `getResting`, e
+ *   footer compatto con formula firma KaTeX e freccia di ingresso.
  * - Mantenendo cursore o fuoco da tastiera per 2 secondi senza interruzioni:
- *   avvia l'anteprima ciclica animata (~2,5 s per sezione, transizione morbida) tra le curve
- *   fornite da `getPreview`, mostrando l'elenco delle sezioni con quella attiva evidenziata.
- * - All'uscita del cursore o perdita di fuoco, l'anteprima si ferma e torna a riposo.
- * - Clic o Invio naviga alla prima sezione disponibile; se nessuna sezione ha ancora un
- *   componente montato (stato transitorio), apre subito l'anteprima del capitolo.
+ *   una linea di avanzamento da 2 px in fondo alla card (colore `--q`) scandisce
+ *   l'attesa, poi si apre l'anteprima animata (~2,5 s per sezione, cross-fade morbido)
+ *   con l'elenco leggibile delle sezioni cliccabili direttamente.
+ * - Passando su una riga dell'elenco in anteprima, il canvas mostra subito quella
+ *   sezione; uscendo dal riquadro o perdendo il fuoco si torna allo stato di riposo.
  * - Con «riduci movimento»: nessuna animazione, dopo 2 s mostra l'elenco statico.
  */
-import { useEffect, useRef, useState, type JSX, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type FocusEvent, type JSX } from 'react'
 import { easeInOutCubic, useReducedMotion } from '../ui/motion'
+import { Tex } from '../ui/tex'
 import type { QuantityId } from '../ui/theme'
 import { BandPreviewCanvas } from './BandPreviewCanvas'
 import {
@@ -32,9 +35,11 @@ export interface ActiveChapterSectionSummary {
 }
 
 export interface ActiveChapterCardProps {
+  readonly indexLabel: string
   readonly title: string
   readonly sectionsCount: string
   readonly sections: readonly ActiveChapterSectionSummary[]
+  readonly formulaTex: string
   readonly onSelect: (sectionId: string) => void
   readonly getResting?: () => MethodPreviewData
   readonly getPreview?: () => readonly MethodPreviewData[]
@@ -43,9 +48,11 @@ export interface ActiveChapterCardProps {
 }
 
 export function ActiveChapterCard({
+  indexLabel,
   title,
   sectionsCount,
   sections,
+  formulaTex,
   onSelect,
   getResting = getRestingCurves,
   getPreview = getPreviewCurves,
@@ -59,6 +66,7 @@ export function ActiveChapterCard({
   const [activeMethodIndex, setActiveMethodIndex] = useState(0)
   const [nextMethodIndex, setNextMethodIndex] = useState<number | null>(null)
   const [fadeProgress, setFadeProgress] = useState(0)
+  const [hoveredSectionIndex, setHoveredSectionIndex] = useState<number | null>(null)
 
   const isHoveredRef = useRef(false)
   const isFocusedRef = useRef(false)
@@ -97,6 +105,7 @@ export function ActiveChapterCard({
     setActiveMethodIndex(0)
     setNextMethodIndex(null)
     setFadeProgress(0)
+    setHoveredSectionIndex(null)
   }
 
   const handleMouseEnter = (): void => {
@@ -116,7 +125,7 @@ export function ActiveChapterCard({
     startEngagement()
   }
 
-  const handleBlur = (e: React.FocusEvent<HTMLDivElement>): void => {
+  const handleBlur = (e: FocusEvent<HTMLElement>): void => {
     if (e.currentTarget.contains(e.relatedTarget as Node)) {
       return
     }
@@ -126,9 +135,9 @@ export function ActiveChapterCard({
     }
   }
 
-  // Ciclo animato dell'anteprima (solo quando previewActive è true e riduci movimento non è attivo)
+  // Ciclo animato dell'anteprima (pausa quando il cursore punta direttamente una sezione)
   useEffect(() => {
-    if (!previewActive || reducedMotion) {
+    if (!previewActive || reducedMotion || hoveredSectionIndex !== null) {
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current)
         rafRef.current = null
@@ -136,7 +145,6 @@ export function ActiveChapterCard({
       return
     }
 
-    // Carica le curve in memoria se non ancora pronte
     const previewCurves = getPreview()
     const numMethods = previewCurves.length
     if (numMethods === 0) return
@@ -176,7 +184,7 @@ export function ActiveChapterCard({
         rafRef.current = null
       }
     }
-  }, [previewActive, reducedMotion, getPreview])
+  }, [previewActive, reducedMotion, hoveredSectionIndex, getPreview])
 
   // Pulizia generale all'unmount
   useEffect(() => {
@@ -190,24 +198,36 @@ export function ActiveChapterCard({
     }
   }, [])
 
-  // Curve da mostrare nel canvas: caricate solo se l'anteprima è attiva e il movimento non è ridotto
+  // Curve da mostrare nel canvas: caricate solo quando l'anteprima è attiva
+  // (con movimento ridotto si caricano solo su selezione esplicita di una sezione, senza ciclo animato)
   const restingCurves = getResting()
-  const previewCurves = previewActive && !reducedMotion ? getPreview() : null
+  const needsPreviewCurves = previewActive && (!reducedMotion || hoveredSectionIndex !== null)
+  const previewCurves = needsPreviewCurves ? getPreview() : null
+
+  const displayedIndex =
+    hoveredSectionIndex !== null && previewCurves && hoveredSectionIndex < previewCurves.length
+      ? hoveredSectionIndex
+      : activeMethodIndex
 
   const currentData: MethodPreviewData =
-    (previewCurves && previewCurves[activeMethodIndex]) || restingCurves
+    (previewCurves && previewCurves[displayedIndex]) || restingCurves
 
   const nextData: MethodPreviewData | null =
-    previewCurves && nextMethodIndex !== null && previewCurves[nextMethodIndex]
+    !reducedMotion &&
+    hoveredSectionIndex === null &&
+    previewCurves &&
+    nextMethodIndex !== null &&
+    previewCurves[nextMethodIndex]
       ? previewCurves[nextMethodIndex]
       : null
+
+  const effectiveFade = !reducedMotion && hoveredSectionIndex === null ? fadeProgress : 0
 
   const activateCard = (): void => {
     if (firstAvailable) {
       onSelect(firstAvailable.id)
       return
     }
-    // Caso transitorio: capitolo attivo senza sezioni montate → mostra subito l'anteprima
     if (hoverTimerRef.current !== null) {
       window.clearTimeout(hoverTimerRef.current)
       hoverTimerRef.current = null
@@ -218,69 +238,94 @@ export function ActiveChapterCard({
     setIsEngaged(nextState || isHoveredRef.current || isFocusedRef.current)
   }
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      activateCard()
-    }
-  }
-
   const computedAriaLabel =
     ariaLabel ?? homeStrings.activeAriaLabelFor(title, sectionsCount, hasAvailable)
   const totalCount = Math.max(1, previewCurves?.length ?? sections.length)
+  const isDenseList = sections.length >= 7
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
+    <article
       className={`chapter-card is-active ${isEngaged ? 'is-engaged' : ''} ${previewActive ? 'is-previewing' : ''}`}
-      onClick={activateCard}
-      onKeyDown={handleKeyDown}
+      data-q={accentQuantity}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onFocus={handleFocus}
       onBlur={handleBlur}
-      aria-label={computedAriaLabel}
-      aria-expanded={previewActive}
     >
-      <div className="card-head">
-        <div className="card-title-group">
-          <h2 className="card-title">{title}</h2>
-          <span className="card-badge is-active-badge" data-q={accentQuantity}>
-            {sectionsCount}
-          </span>
+      {/* Pulsante primario che copre l'intera card: nessuna nidificazione di controlli interattivi */}
+      <button
+        type="button"
+        className="card-primary-trigger"
+        onClick={activateCard}
+        aria-label={computedAriaLabel}
+        aria-expanded={previewActive}
+      />
+
+      <div className="card-meta">
+        <span className="card-index num">
+          <span className="card-accent-tick" aria-hidden="true" />
+          {indexLabel}
+        </span>
+        <span className="card-badge is-active-badge">{sectionsCount}</span>
+      </div>
+
+      <h2 className="card-title">{title}</h2>
+
+      <div className="card-stage">
+        <div className="card-canvas-wrap">
+          <BandPreviewCanvas
+            current={currentData}
+            next={nextData}
+            fadeProgress={effectiveFade}
+            compact={previewActive}
+          />
+          {previewActive && (!reducedMotion || hoveredSectionIndex !== null) && (
+            <div className="preview-method-tag">
+              <span className="method-num num">
+                {displayedIndex + 1}/{totalCount}
+              </span>
+              <span className="method-name">{currentData.title}</span>
+            </div>
+          )}
         </div>
-      </div>
 
-      <div className="card-canvas-wrap">
-        <BandPreviewCanvas
-          current={currentData}
-          next={nextData}
-          fadeProgress={fadeProgress}
-        />
-        {previewActive && !reducedMotion && (
-          <div className="preview-method-tag">
-            <span className="method-num num">
-              {activeMethodIndex + 1}/{totalCount}
-            </span>
-            <span className="method-name">{currentData.title}</span>
-          </div>
-        )}
-      </div>
-
-      <div className="card-body">
         {previewActive ? (
-          <div className="card-preview-sections" aria-label={`Elenco sezioni: ${title}`}>
-            <ol className="preview-sections-list">
+          <div
+            className="card-preview-sections"
+            data-dense={isDenseList ? 'true' : undefined}
+            aria-label={homeStrings.previewListAriaLabel(title)}
+          >
+            <ol
+              className="preview-sections-list"
+              onMouseLeave={() => setHoveredSectionIndex(null)}
+            >
               {sections.map((s, idx) => {
-                const isCurrent = !reducedMotion && idx === activeMethodIndex
+                const isCurrent = (!reducedMotion || hoveredSectionIndex !== null) && idx === displayedIndex
+                const isClickable = s.available !== false
                 return (
                   <li
                     key={s.id}
-                    className={`preview-section-item ${isCurrent ? 'is-current' : ''}`}
+                    className={`preview-section-item ${isCurrent ? 'is-current' : ''} ${!isClickable ? 'is-unavailable' : ''}`}
                   >
-                    <span className="section-index">{idx + 1}.</span>
-                    <span className="section-title">{s.title}</span>
+                    {isClickable ? (
+                      <button
+                        type="button"
+                        className="preview-section-btn"
+                        aria-label={homeStrings.sectionJumpAriaLabel(title, s.title)}
+                        onMouseEnter={() => setHoveredSectionIndex(idx)}
+                        onFocus={() => setHoveredSectionIndex(idx)}
+                        onBlur={() => setHoveredSectionIndex(null)}
+                        onClick={() => onSelect(s.id)}
+                      >
+                        <span className="section-index num">{idx + 1}.</span>
+                        <span className="section-title">{s.title}</span>
+                      </button>
+                    ) : (
+                      <span className="preview-section-static">
+                        <span className="section-index num">{idx + 1}.</span>
+                        <span className="section-title">{s.title}</span>
+                      </span>
+                    )}
                   </li>
                 )
               })}
@@ -292,14 +337,27 @@ export function ActiveChapterCard({
             )}
           </div>
         ) : (
-          <div className="card-resting-info">
-            <div className="card-hover-prompt">
-              <span className="prompt-dot" aria-hidden="true" />
-              <small>{hasAvailable ? homeStrings.restingHint : homeStrings.inPreparationHint}</small>
+          <div className="card-footer">
+            <div className="card-formula" aria-hidden="true">
+              <Tex tex={formulaTex} />
             </div>
+            <span className="card-enter-arrow" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path
+                  d="M2.5 7H11.5M11.5 7L7.75 3.25M11.5 7L7.75 10.75"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
           </div>
         )}
       </div>
-    </div>
+
+      {/* Linea di avanzamento 2 s sul bordo inferiore (solo transform: scaleX) */}
+      <span className="card-dwell-bar" aria-hidden="true" />
+    </article>
   )
 }
