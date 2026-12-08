@@ -126,9 +126,10 @@ export function PathBandPlot({
       }
     }
 
-    // Curve di confronto (tratteggiate)
+    // Curve di confronto (tratteggiate), limitate all'intervallo compareEnergyBounds
     if (model.comparePathBands) {
       const cmpColor = model.lattice === 'graphene' ? quantityColor('v') : quantityColor('Ek')
+      const [cmpLo, cmpHi] = model.compareEnergyBounds ?? [e0, e1]
       ctx.save()
       ctx.beginPath()
       ctx.rect(L, T, W, H)
@@ -139,11 +140,39 @@ export function PathBandPlot({
       ctx.globalAlpha = 0.85
       for (const band of model.comparePathBands.energies) {
         ctx.beginPath()
-        for (let i = 0; i < band.length; i++) {
-          const x = X(dist[i])
-          const y = Y(band[i])
-          if (i === 0) ctx.moveTo(x, y)
-          else ctx.lineTo(x, y)
+        let drawing = false
+        for (let i = 1; i < band.length; i++) {
+          const ea = band[i - 1]
+          const eb = band[i]
+          const xa = X(dist[i - 1])
+          const xb = X(dist[i])
+          const de = eb - ea
+          let tMin = 0
+          let tMax = 1
+          if (Math.abs(de) < 1e-12) {
+            if (ea < cmpLo || ea > cmpHi) {
+              drawing = false
+              continue
+            }
+          } else {
+            const tA = (cmpLo - ea) / de
+            const tB = (cmpHi - ea) / de
+            tMin = Math.max(0, Math.min(tA, tB))
+            tMax = Math.min(1, Math.max(tA, tB))
+            if (tMin >= tMax) {
+              drawing = false
+              continue
+            }
+          }
+          const x0 = xa + tMin * (xb - xa)
+          const y0 = Y(ea + tMin * de)
+          const x1 = xa + tMax * (xb - xa)
+          const y1 = Y(ea + tMax * de)
+          if (!drawing || tMin > 0) {
+            ctx.moveTo(x0, y0)
+          }
+          ctx.lineTo(x1, y1)
+          drawing = tMax === 1
         }
         ctx.stroke()
       }

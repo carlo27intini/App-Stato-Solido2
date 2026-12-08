@@ -38,5 +38,5 @@ export const GRAPHENE_MAIN_FORMULA = [
 
 export const GRAPHENE_DEFINITIONS: readonly string[] = [
   `g(${E}) = \\dfrac{2|${E}|}{\\pi \\hbar^2 ${q('v', 'v_F^2')}}, \\qquad g(${EF}) = 0`,
-  `${mtilde} = \\dfrac{\\hbar^2 |${qq}|}{\\dd ${E}/\\dd q} = \\dfrac{\\hbar |${qq}|}{${vF}} \\xrightarrow{q\\to 0} 0`
+  `${mtilde} = \\dfrac{\\hbar^2 |${qq}|}{\\mathrm{d}${E}/\\mathrm{d}q} = \\dfrac{\\hbar |${qq}|}{${vF}} \\xrightarrow{q\\to 0} 0`
 ]

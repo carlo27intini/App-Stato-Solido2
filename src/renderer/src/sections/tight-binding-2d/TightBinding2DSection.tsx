@@ -10,7 +10,7 @@ import { useCallback, type JSX } from 'react'
 import { Panel, ParamSlider, Stepper, ToolToggle } from '../../ui/controls'
 import { formatEffectiveMassRatio, formatNumber, formatSignificant } from '../../ui/format'
 import { SceneView, SectionLayout } from '../../ui/shell'
-import { Tex } from '../../ui/tex'
+import { RichText } from '../../ui/tex'
 import { quantityColor, toneColor, TOKENS, type QuantityId } from '../../ui/theme'
 import { shellStrings } from '../../strings'
 import { ChartLegend, type LegendEntry } from '../../viz/ChartLegend'
@@ -29,12 +29,25 @@ import { RealSpace2DCanvas } from './RealSpace2DCanvas'
 import { useTightBinding2DStore } from './store'
 import { strings as s } from './strings'
 import './tightBinding2d.css'
-import { grapheneHighSymmetryPoints } from '../../physics'
+import { grapheneHighSymmetryPoints, isEffectiveMassDivergent } from '../../physics'
+
+const SUPERSCRIPT_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹'
+
+function toSuperscript(n: number): string {
+  const str = String(n)
+  let out = ''
+  for (const ch of str) {
+    if (ch === '-') out += '⁻'
+    else if (ch >= '0' && ch <= '9') out += SUPERSCRIPT_DIGITS[Number(ch)]
+    else out += ch
+  }
+  return out
+}
 
 function formatVelocitySci(v: number): string {
   const exp = Math.floor(Math.log10(v))
   const mant = v / Math.pow(10, exp)
-  return `${formatNumber(mant, 2)}·10^${exp} m/s`
+  return `${formatNumber(mant, 2)}·10${toSuperscript(exp)} m/s`
 }
 
 export function TightBinding2DSection(): JSX.Element {
@@ -67,20 +80,20 @@ export function TightBinding2DSection(): JSX.Element {
 
   const surfaceLegend: LegendEntry[] = [
     ...(st.lattice === 'square'
-      ? [{ id: 'band-s', keyKind: 'solid' as const, color: quantityColor('E'), label: s.views.surface.bandS }]
+      ? [{ id: 'band-s', keyKind: 'solid' as const, color: quantityColor('E'), label: <RichText text={s.views.surface.bandS} /> }]
       : [
-          { id: 'band-pi', keyKind: 'solid' as const, color: quantityColor('E'), label: s.views.surface.bandPi },
+          { id: 'band-pi', keyKind: 'solid' as const, color: quantityColor('E'), label: <RichText text={s.views.surface.bandPi} /> },
           {
             id: 'band-pistar',
             keyKind: 'solid' as const,
             color: toneColor('conductionBands'),
-            label: s.views.surface.bandPiStar
+            label: <RichText text={s.views.surface.bandPiStar} />
           }
         ]),
     { id: 'bz', keyKind: 'solid' as const, color: quantityColor('a'), label: s.views.surface.bz },
-    { id: 'path', keyKind: 'solid' as const, color: quantityColor('k'), label: s.views.surface.path },
+    { id: 'path', keyKind: 'solid' as const, color: quantityColor('k'), label: <RichText text={s.views.surface.path} /> },
     ...(st.tools.fill
-      ? [{ id: 'fermi', keyKind: 'solid' as const, color: quantityColor('EF'), label: s.views.surface.fermi }]
+      ? [{ id: 'fermi', keyKind: 'solid' as const, color: quantityColor('EF'), label: <RichText text={s.views.surface.fermi} /> }]
       : []),
     ...(st.tools.mass && st.lattice === 'square'
       ? [
@@ -107,13 +120,13 @@ export function TightBinding2DSection(): JSX.Element {
   const realLegend: LegendEntry[] =
     st.lattice === 'square'
       ? [
-          { id: 'atom', keyKind: 'dot', color: TOKENS.text, label: s.views.realSpace.atomS },
+          { id: 'atom', keyKind: 'dot', color: TOKENS.text, label: <RichText text={s.views.realSpace.atomS} /> },
           { id: 'cell', keyKind: 'solid', color: quantityColor('a'), label: s.views.realSpace.cell }
         ]
       : [
           { id: 'atomA', keyKind: 'dot', color: quantityColor('a'), label: s.views.realSpace.atomA },
           { id: 'atomB', keyKind: 'dot', color: quantityColor('EF'), label: s.views.realSpace.atomB },
-          { id: 'nn', keyKind: 'solid', color: quantityColor('t'), label: s.views.realSpace.nn }
+          { id: 'nn', keyKind: 'solid', color: quantityColor('t'), label: <RichText text={s.views.realSpace.nn} /> }
         ]
 
   const commands = (
@@ -187,7 +200,7 @@ export function TightBinding2DSection(): JSX.Element {
             onMouseEnter={() => st.setHighlight('a')}
             onMouseLeave={() => st.setHighlight(null)}
           >
-            {s.params.aFixed}
+            <RichText text={s.params.aFixed} />
           </span>
         </>
       )}
@@ -229,35 +242,48 @@ export function TightBinding2DSection(): JSX.Element {
 
   const scene = (
     <div className="tb2d-scene">
-      <SceneView className="tb2d-surface-panel" tag={s.views.surface.title}>
-        <ChartLegend entries={surfaceLegend} ariaLabel={s.views.surface.legendAria} />
-        <Surface3D
-          surfaces={model.surfaces}
-          bzOutline={model.bzOutline}
-          symmetryPoints={model.symmetryPoints}
-          pathOnSurface={model.pathOnSurface}
-          selectedState={model.selectedState}
-          fermiPlane={
-            model.fermiLevel !== null ? { energy: model.fermiLevel, color: quantityColor('EF') } : null
-          }
-          eRange={model.eRange}
-          bzRadius={model.bzRadius}
-          cameraAction={{
-            seq: st.cameraAction.seq,
-            mode: st.cameraAction.mode,
-            target: cameraTarget
-          }}
-          onPickPoint={onPickSurface}
-          onResetView={() => st.triggerCamera('reset')}
-          onFocusK={st.lattice === 'graphene' ? () => st.triggerCamera('focus') : undefined}
-          labels={{
-            ariaLabel: s.views.surface.ariaLabel,
-            resetView: s.views.surface.resetView,
-            focusK: st.lattice === 'graphene' ? s.views.surface.focusK : undefined,
-            webglUnavailable: s.views.surface.webglUnavailable,
-            loading: s.views.surface.loading
-          }}
-        />
+      <SceneView
+        className="tb2d-surface-panel"
+        tag={s.views.surface.title}
+        hint={<RichText text={s.views.surface.hint} />}
+      >
+        <div className="tb2d-view-col">
+          <ChartLegend entries={surfaceLegend} ariaLabel={s.views.surface.legendAria} />
+          <div className="tb2d-canvas-box">
+            <Surface3D
+              surfaces={model.surfaces}
+              bzOutline={model.bzOutline}
+              symmetryPoints={model.symmetryPoints}
+              pathOnSurface={model.pathOnSurface}
+              selectedState={model.selectedState}
+              fermiPlane={
+                model.fermiLevel !== null
+                  ? { energy: model.fermiLevel, color: quantityColor('EF'), points: model.fermiPoints }
+                  : null
+              }
+              eRange={model.eRange}
+              bzRadius={model.bzRadius}
+              defaultViewAngle={
+                st.lattice === 'graphene' ? { theta: 0.22, phi: 1.28 } : { theta: 0.72, phi: 0.96 }
+              }
+              cameraAction={{
+                seq: st.cameraAction.seq,
+                mode: st.cameraAction.mode,
+                target: cameraTarget
+              }}
+              onPickPoint={onPickSurface}
+              onResetView={() => st.triggerCamera('reset')}
+              onFocusK={st.lattice === 'graphene' ? () => st.triggerCamera('focus') : undefined}
+              labels={{
+                ariaLabel: s.views.surface.ariaLabel,
+                resetView: s.views.surface.resetView,
+                focusK: st.lattice === 'graphene' ? s.views.surface.focusK : undefined,
+                webglUnavailable: s.views.surface.webglUnavailable,
+                loading: s.views.surface.loading
+              }}
+            />
+          </div>
+        </div>
       </SceneView>
 
       <div className="tb2d-bottom-row">
@@ -274,8 +300,12 @@ export function TightBinding2DSection(): JSX.Element {
         </SceneView>
 
         <SceneView className="tb2d-real-panel" tag={s.views.realSpace.title}>
-          <ChartLegend entries={realLegend} ariaLabel={s.views.realSpace.legendAria} />
-          <RealSpace2DCanvas model={model} highlight={st.highlight} />
+          <div className="tb2d-view-col">
+            <ChartLegend entries={realLegend} ariaLabel={s.views.realSpace.legendAria} />
+            <div className="tb2d-canvas-box">
+              <RealSpace2DCanvas model={model} highlight={st.highlight} />
+            </div>
+          </div>
         </SceneView>
       </div>
     </div>
@@ -330,7 +360,7 @@ export function TightBinding2DSection(): JSX.Element {
         <dt>{s.values.width}</dt>
         <dd data-q="t">{formatNumber(model.summary.width, 2)} eV</dd>
 
-        <dt>{s.values.selectedK}</dt>
+        <dt><RichText text={s.values.selectedK} /></dt>
         <dd data-q="k">
           ({formatNumber(model.selectedState.kx, 2)}, {formatNumber(model.selectedState.ky, 2)}) Å⁻¹
         </dd>
@@ -340,27 +370,27 @@ export function TightBinding2DSection(): JSX.Element {
 
         {st.lattice === 'graphene' && model.summary.vF !== null && model.summary.vFOverC !== null && (
           <>
-            <dt>{s.values.vF}</dt>
+            <dt><RichText text={s.values.vF} /></dt>
             <dd data-q="v">{formatVelocitySci(model.summary.vF)}</dd>
 
-            <dt>{s.values.vFOverC}</dt>
+            <dt><RichText text={s.values.vFOverC} /></dt>
             <dd data-q="v">c / {formatNumber(1 / model.summary.vFOverC, 0)}</dd>
 
-            <dt>{s.values.dosEf}</dt>
+            <dt><RichText text={s.values.dosEf} /></dt>
             <dd data-q="EF">0</dd>
           </>
         )}
 
         {st.tools.fill && model.fermiLevel !== null && (
           <>
-            <dt>{s.values.fermiLevel}</dt>
+            <dt><RichText text={s.values.fermiLevel} /></dt>
             <dd data-q="EF">{formatNumber(model.fermiLevel, 2)} eV</dd>
           </>
         )}
 
         {st.tools.mass && st.lattice === 'square' && model.summary.mStarBottom !== null && (
           <>
-            <dt>{s.values.mStarBottom}</dt>
+            <dt><RichText text={s.values.mStarBottom} /></dt>
             <dd data-q="mstar">{formatSignificant(model.summary.mStarBottom, 3)} m₀</dd>
           </>
         )}
@@ -370,31 +400,34 @@ export function TightBinding2DSection(): JSX.Element {
           model.summary.curvatureMassRatio !== null &&
           model.summary.diracMassRatio !== null && (
             <>
-              <dt>{s.values.mStarCurvature}</dt>
+              <dt><RichText text={s.values.mStarCurvature} /></dt>
               <dd data-q="mstar">
-                {formatEffectiveMassRatio(model.summary.curvatureMassRatio)}
-                {formatEffectiveMassRatio(model.summary.curvatureMassRatio).includes('flesso') ? '' : ' m₀'}
+                {isEffectiveMassDivergent(model.summary.curvatureMassRatio)
+                  ? s.values.mStarLinearDivergence
+                  : `${formatEffectiveMassRatio(model.summary.curvatureMassRatio)} m₀`}
               </dd>
 
-              <dt>{s.values.mTilde}</dt>
+              <dt><RichText text={s.values.mTilde} /></dt>
               <dd data-q="mstar">{formatNumber(model.summary.diracMassRatio, 3)} m₀</dd>
             </>
           )}
       </dl>
       {st.tools.fill && st.lattice === 'graphene' && (
-        <p className="tb2d-filling-hint">{s.values.grapheneFillingHint}</p>
+        <p className="tb2d-filling-hint">
+          <RichText text={s.values.grapheneFillingHint} />
+        </p>
       )}
     </Panel>
 
       <Panel title={s.theory.heading} className="theory">
         {s.theory.points.map((p, idx) => (
           <p key={idx}>
-            <Tex tex={p} />
+            <RichText text={p} />
           </p>
         ))}
         <p className="tb2d-link-title">{s.theory.linkTitle}</p>
         <p>
-          <Tex tex={s.theory.linkBody} />
+          <RichText text={s.theory.linkBody} />
         </p>
       </Panel>
     </>

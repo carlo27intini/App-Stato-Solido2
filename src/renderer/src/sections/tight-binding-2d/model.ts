@@ -7,6 +7,7 @@ import { useMemo } from 'react'
 import {
   GRAPHENE_A,
   GRAPHENE_ACC,
+  HBAR2_OVER_2M0,
   SPEED_OF_LIGHT_M_S,
   grapheneBands,
   grapheneEffectiveMassComparison,
@@ -42,9 +43,11 @@ export interface TightBinding2DModel {
   readonly bzRadius: number
   readonly pathBands: BandStructure
   readonly comparePathBands: BandStructure | null
+  readonly compareEnergyBounds: readonly [number, number] | null
   readonly pathOnSurface: readonly SurfacePathPoint[]
   readonly selectedState: SurfacePathPoint & { readonly band: 0 | 1 }
   readonly fermiLevel: number | null
+  readonly fermiPoints: readonly SurfacePathPoint[]
   readonly eRange: readonly [number, number]
   readonly dos: GrapheneDosResult | null
   readonly summary: {
@@ -229,9 +232,10 @@ export function useTightBinding2DModel(
         }
       ]
 
-      let maxE = 4 * t
+      const maxE = 4 * t
       if (tools.mass) {
-        const oscMesh = buildDiskMesh(0, 0, kEdge * 0.72, 14, 32, (kx, ky) =>
+        const rOscMax = Math.min(kEdge * 0.78, 2 / a)
+        const oscMesh = buildDiskMesh(0, 0, rOscMax, 14, 32, (kx, ky) =>
           squareOsculatingParaboloid(kx, ky, t, a)
         )
         surfaces.push({
@@ -245,8 +249,10 @@ export function useTightBinding2DModel(
       }
 
       let comparePathBands: BandStructure | null = null
+      let compareEnergyBounds: readonly [number, number] | null = null
       if (tools.compare) {
-        const freeMesh = buildDiskMesh(0, 0, kEdge * 0.92, 16, 32, (kx, ky) =>
+        const rFreeMax = Math.min(kEdge * 0.92, Math.sqrt((8 * t) / HBAR2_OVER_2M0))
+        const freeMesh = buildDiskMesh(0, 0, rFreeMax, 16, 32, (kx, ky) =>
           squareFreeElectronEnergy(kx, ky, t)
         )
         surfaces.push({
@@ -261,9 +267,9 @@ export function useTightBinding2DModel(
         for (let i = 0; i < path.points.length; i++) {
           const [kx, ky] = path.points[i]
           freeE[i] = squareFreeElectronEnergy(kx, ky, t)
-          if (freeE[i] > maxE) maxE = freeE[i]
         }
         comparePathBands = { method: 'free-electron' as unknown as BandStructure['method'], path, energies: [freeE] }
+        compareEnergyBounds = [-4 * t, 4 * t]
       }
 
       const pathOnSurface: SurfacePathPoint[] = path.points.map(([kx, ky], i) => ({
@@ -286,10 +292,12 @@ export function useTightBinding2DModel(
         bzRadius: kEdge * Math.SQRT2,
         pathBands,
         comparePathBands,
+        compareEnergyBounds,
         pathOnSurface,
         selectedState: { kx: selectedK.kx, ky: selectedK.ky, E: selE, band: 0 },
         fermiLevel,
-        eRange: [-4 * t - pad, Math.min(maxE, 4 * t + 6) + pad],
+        fermiPoints: [],
+        eRange: [-4 * t - pad, maxE + pad],
         dos: null,
         summary: {
           eGamma: -4 * t,
@@ -331,8 +339,8 @@ export function useTightBinding2DModel(
         positions: piMesh.positions,
         indices: piMesh.indices,
         color: quantityColor('E'),
-        opacity: 0.9,
-        contourLevels: makeContourLevels(-3 * t, 0, 5),
+        opacity: 0.94,
+        contourLevels: makeContourLevels(-3 * t, 0, 7),
         pickable: true,
         bandIndex: 0
       },
@@ -341,8 +349,9 @@ export function useTightBinding2DModel(
         positions: piStarMesh.positions,
         indices: piStarMesh.indices,
         color: toneColor('conductionBands'),
-        opacity: 0.86,
-        contourLevels: makeContourLevels(0, 3 * t, 5),
+        opacity: 0.3,
+        contourLevels: makeContourLevels(0, 3 * t, 7),
+        contourColor: toneColor('conductionBands'),
         pickable: true,
         bandIndex: 1
       }
@@ -350,8 +359,9 @@ export function useTightBinding2DModel(
 
     const hv = grapheneHbarVf(t, a)
     let comparePathBands: BandStructure | null = null
+    let compareEnergyBounds: readonly [number, number] | null = null
     if (tools.compare) {
-      const coneR = Math.hypot(sym.M[0], sym.M[1]) * 0.52
+      const coneR = hv > 0 ? t / hv : Math.hypot(sym.M[0], sym.M[1]) * 0.35
       const coneTop = buildDiskMesh(sym.K[0], sym.K[1], coneR, 12, 32, (kx, ky) => {
         const q = Math.hypot(kx - sym.K[0], ky - sym.K[1])
         return hv * q
@@ -388,6 +398,7 @@ export function useTightBinding2DModel(
         diracTop[i] = hv * q
       }
       comparePathBands = { method: 'tight-binding', path, energies: [diracBot, diracTop] }
+      compareEnergyBounds = [-t, t]
     }
 
     const pathOnSurface: SurfacePathPoint[] = path.points.map(([kx, ky], i) => ({
@@ -417,9 +428,11 @@ export function useTightBinding2DModel(
       bzRadius: (4 * Math.PI) / (3 * a),
       pathBands,
       comparePathBands,
+      compareEnergyBounds,
       pathOnSurface,
       selectedState: { kx: selectedK.kx, ky: selectedK.ky, E: selE, band: selectedK.band },
       fermiLevel: tools.fill ? 0 : null,
+      fermiPoints: tools.fill ? sym.vertices.map((v) => ({ kx: v.k[0], ky: v.k[1], E: 0 })) : [],
       eRange: [-3 * t - pad, 3 * t + pad],
       dos,
       summary: {
