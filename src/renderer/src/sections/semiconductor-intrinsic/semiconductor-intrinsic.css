@@ -1,0 +1,107 @@
+/* Stili specifici della sezione «Bande, Fermi–Dirac e posizione di μ» */
+
+.sc-params {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  width: 100%;
+}
+
+.sc-quick-group {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.sc-quick-group > span {
+  font-size: 12px;
+  color: var(--muted);
+  margin-right: 2px;
+}
+
+.sc-quick-btn {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 3px 9px;
+  font-size: 12px;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.sc-quick-btn:hover {
+  border-color: var(--line-strong);
+  background: var(--line);
+  color: var(--text);
+}
+
+.sc-quick-btn[aria-pressed="true"] {
+  border-color: var(--q-EF);
+  color: var(--q-EF);
+  background: rgb(255 159 90 / 0.1);
+}
+
+.sc-charge-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.sc-charge-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.sc-charge-dot[data-charge="positive"] {
+  background: var(--q-p);
+}
+
+.sc-charge-dot[data-charge="negative"] {
+  background: var(--q-n);
+}
+
+.sc-charge-dot[data-charge="neutral"] {
+  background: var(--q-EF);
+}
+
+.sc-warning {
+  margin-top: 8px;
+  padding: 6px 9px;
+  border-radius: 5px;
+  border: 1px solid rgb(255 159 90 / 0.35);
+  background: rgb(255 159 90 / 0.08);
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+.sc-canvas-wrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.sc-canvas-box {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.sc-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: ew-resize;
+}
+
+.sc-canvas.is-static {
+  cursor: default;
+}

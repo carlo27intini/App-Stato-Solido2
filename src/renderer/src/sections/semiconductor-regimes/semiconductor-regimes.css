@@ -1,0 +1,56 @@
+/* Stili specifici della sezione «Regimi in temperatura e legge di azione di massa» */
+
+.sc-reg-params {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  width: 100%;
+}
+
+.sc-reg-canvas-wrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.sc-reg-canvas-box {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.sc-reg-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: ew-resize;
+}
+
+.sc-regime-pill {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--line-strong);
+  background: var(--raised);
+  color: var(--text);
+}
+
+.sc-regime-pill[data-regime="freeze-out"] {
+  border-color: rgb(142 202 230 / 0.5);
+  color: var(--q-p);
+}
+
+.sc-regime-pill[data-regime="extrinsic"] {
+  border-color: rgb(131 193 103 / 0.5);
+  color: var(--q-E);
+}
+
+.sc-regime-pill[data-regime="intrinsic"] {
+  border-color: rgb(255 107 107 / 0.5);
+  color: var(--q-T);
+}

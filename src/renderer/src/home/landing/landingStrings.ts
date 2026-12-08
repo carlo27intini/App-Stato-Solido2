@@ -102,11 +102,10 @@ export const LANDING_CHAPTERS: readonly LandingChapterBeat[] = [
     title: 'Semiconduttori',
     tagline: 'Portatori intrinseci, drogaggio n/p e statistiche nel gap energetico.',
     description:
-      'Questo capitolo è in fase di progettazione per le versioni successive: collegherà le bande di valenza e conduzione ai livelli donatori e accettori e alla dinamica di elettroni e lacune.',
+      'Collega le bande di valenza e conduzione alla distribuzione di Fermi–Dirac, esplora la posizione del potenziale chimico nel gap, i livelli donatori e accettori e la dinamica di elettroni e lacune.',
     formulaTex: '\\htmlData{q=E}{E_c},\\; \\htmlData{q=E}{E_v},\\; \\htmlData{q=E}{E_g}',
-    stageCaption: 'Bande di valenza e conduzione con livelli di drogaggio',
-    accentQuantity: 'E',
-    upcoming: true
+    stageCaption: 'Densità degli stati, Fermi–Dirac e potenziale chimico nel gap',
+    accentQuantity: 'E'
   },
   {
     id: 'phonons',

@@ -24,12 +24,13 @@ import {
   getReciprocalPreviewCurves,
   getReciprocalRestingCurves,
   getRestingCurves,
+  getSemiconductorPreviewCurves,
+  getSemiconductorRestingCurves,
   getTransportPreviewCurves,
   getTransportRestingCurves
 } from './curves'
 import { PROJECT_AUTHORS } from './landing/landingStrings'
 import { homeStrings } from './strings'
-import { UpcomingChapterCard } from './UpcomingChapterCard'
 import './home.css'
 
 interface HomeScreenProps {
@@ -55,6 +56,7 @@ export function HomeScreen({ onSelectSection, onBackToLanding }: HomeScreenProps
   const transportSections = sectionsFor('transport')
   const blochSections = sectionsFor('bloch')
   const bandsSections = sectionsFor('bands')
+  const semiconductorSections = sectionsFor('semiconductors')
   const phononSections = sectionsFor('phonons')
 
   const activeGroups = [
@@ -63,6 +65,7 @@ export function HomeScreen({ onSelectSection, onBackToLanding }: HomeScreenProps
     transportSections,
     blochSections,
     bandsSections,
+    semiconductorSections,
     phononSections
   ]
   const activeChaptersCount = activeGroups.filter((g) => g.some((s) => s.available !== false)).length
@@ -184,14 +187,18 @@ export function HomeScreen({ onSelectSection, onBackToLanding }: HomeScreenProps
               />
             </div>
 
-            {/* 06. Semiconduttori (in arrivo) */}
+            {/* 06. Semiconduttori (attivo) */}
             <div role="listitem" className="home-grid-item" style={itemDelayStyle(5)}>
-              <UpcomingChapterCard
-                id="semiconductors"
+              <ActiveChapterCard
                 indexLabel="06"
-                title={shellStrings.upcoming[0]}
+                title={shellStrings.chapters.semiconductors}
+                sectionsCount={homeStrings.sectionsCountFor(semiconductorSections.length)}
+                sections={semiconductorSections}
                 formulaTex={homeStrings.chapterFormulas.semiconductors}
-                sketchKind="semiconductors"
+                onSelect={onSelectSection}
+                getResting={getSemiconductorRestingCurves}
+                getPreview={getSemiconductorPreviewCurves}
+                accentQuantity="E"
               />
             </div>
 

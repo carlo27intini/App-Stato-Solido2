@@ -33,6 +33,7 @@ import {
   nearlyFreeBands,
   pseudoCore1DBands,
   pseudopotentialBands,
+  sampleDosOccupancy,
   tightBindingMonoatomicBands,
   wavepacketDispersionCurve,
   zonePath1D,
@@ -897,4 +898,120 @@ let cachedReciprocalPreview: readonly MethodPreviewData[] | null = null
 export function getReciprocalPreviewCurves(): readonly MethodPreviewData[] {
   if (!cachedReciprocalPreview) cachedReciprocalPreview = computeReciprocalPreviewCurves()
   return cachedReciprocalPreview
+}
+
+// ─── Capitolo «Semiconduttori» ────────────────────────────────────────────────
+
+export function computeSemiconductorRestingCurves(): MethodPreviewData {
+  const N = 161
+  const eg = 1.12
+  const sample = sampleDosOccupancy(eg, 1.08, 0.55, eg * 0.5, 1600, N, 1.0)
+  const norm = sample.dosMax || 1
+  const dosTotal = new Float64Array(N)
+  for (let i = 0; i < N; i++) {
+    dosTotal[i] = Math.max(sample.dosC[i], sample.dosV[i]) / norm
+  }
+  return {
+    id: 'semiconductors-resting',
+    title: 'Semiconduttori',
+    subtitle: 'DOS nel gap e distribuzione di Fermi–Dirac',
+    bands: [dosTotal, sample.fermi],
+    kNormalized: makeLinearAxis(N),
+    eMin: -0.08,
+    eMax: 1.12,
+    kLabels: [
+      { frac: 1 / (eg + 2), label: 'E_V' },
+      { frac: 0.5, label: 'μ' },
+      { frac: (1 + eg) / (eg + 2), label: 'E_C' }
+    ],
+    bandColors: [QUANTITIES.E.color, QUANTITIES.EF.color],
+    defaultColor: QUANTITIES.E.color
+  }
+}
+
+let cachedSemiconductorResting: MethodPreviewData | null = null
+
+export function getSemiconductorRestingCurves(): MethodPreviewData {
+  if (!cachedSemiconductorResting) cachedSemiconductorResting = computeSemiconductorRestingCurves()
+  return cachedSemiconductorResting
+}
+
+export function computeSemiconductorPreviewCurves(): readonly MethodPreviewData[] {
+  const N = 161
+  const axis = makeLinearAxis(N)
+  const rest = computeSemiconductorRestingCurves()
+  const s1: MethodPreviewData = {
+    ...rest,
+    id: 'semiconductor-intrinsic',
+    title: 'Bande, Fermi–Dirac e μ',
+    subtitle: 'Neutralità di carica e potenziale chimico nel gap'
+  }
+  const s2: MethodPreviewData = {
+    id: 'semiconductor-doping',
+    title: 'Drogaggio e modello idrogenoide',
+    subtitle: 'Funzione inviluppo F(r) e livelli E_d, E_a',
+    bands: [
+      sampleCurve(N, (u) => Math.exp(-4.5 * u)),
+      sampleCurve(N, (u) => Math.exp(-1.5 * u))
+    ],
+    kNormalized: axis,
+    eMin: -0.06,
+    eMax: 1.12,
+    kLabels: [
+      { frac: 0, label: '0' },
+      { frac: 0.5, label: 'a_d/2' },
+      { frac: 1, label: 'a_d' }
+    ],
+    bandColors: [QUANTITIES.EF.color, QUANTITIES.a.color],
+    defaultColor: QUANTITIES.a.color
+  }
+  const s3: MethodPreviewData = {
+    id: 'semiconductor-regimes',
+    title: 'Regimi in temperatura',
+    subtitle: 'Freeze-out, saturazione estrinseca e regime intrinseco',
+    bands: [
+      sampleCurve(N, (u) => {
+        // u ~ 1000/T crescente da sinistra (alta T) a destra (bassa T)
+        if (u < 0.25) return 0.95 - 2.2 * u
+        if (u < 0.65) return 0.4 + 0.02 * (0.45 - u)
+        return Math.max(0.02, 0.4 - 1.1 * (u - 0.65))
+      })
+    ],
+    kNormalized: axis,
+    eMin: -0.05,
+    eMax: 1.05,
+    kLabels: [
+      { frac: 0.12, label: 'intrinseco' },
+      { frac: 0.45, label: 'estrinseco' },
+      { frac: 0.85, label: 'freeze-out' }
+    ],
+    bandColors: [QUANTITIES.n.color],
+    defaultColor: QUANTITIES.n.color
+  }
+  const s4: MethodPreviewData = {
+    id: 'semiconductor-transport',
+    title: 'Trasporto, Hall e ciclotrone',
+    subtitle: 'Conducibilità σ(T) = e(nμ_e + pμ_h) vs metallo',
+    bands: [
+      sampleCurve(N, (u) => 0.85 - 0.35 * u * u),
+      sampleCurve(N, (u) => 0.08 + 0.85 * Math.exp(-4 * (1 - u)))
+    ],
+    kNormalized: axis,
+    eMin: -0.05,
+    eMax: 1.05,
+    kLabels: [
+      { frac: 0, label: 'bassa T' },
+      { frac: 1, label: 'alta T' }
+    ],
+    bandColors: [QUANTITIES.Ek.color, QUANTITIES.sigma.color],
+    defaultColor: QUANTITIES.sigma.color
+  }
+  return [s1, s2, s3, s4]
+}
+
+let cachedSemiconductorPreview: readonly MethodPreviewData[] | null = null
+
+export function getSemiconductorPreviewCurves(): readonly MethodPreviewData[] {
+  if (!cachedSemiconductorPreview) cachedSemiconductorPreview = computeSemiconductorPreviewCurves()
+  return cachedSemiconductorPreview
 }

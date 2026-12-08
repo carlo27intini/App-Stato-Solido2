@@ -101,7 +101,15 @@ export const QUANTITIES = {
   /** fattore di forma atomico f_j */
   fj: { color: '#ffa6c9', name: 'fattore di forma atomico f_j' },
   /** raggio atomico R (sfere al contatto) e frazione di impacchettamento f */
-  rAtom: { color: '#a99cff', name: 'raggio atomico R e impacchettamento' }
+  rAtom: { color: '#a99cff', name: 'raggio atomico R e impacchettamento' },
+  /** concentrazione di lacune p (capitolo «Semiconduttori») */
+  p: { color: '#8ecae6', name: 'concentrazione di lacune p' },
+  /** massa efficace delle lacune m_h* (capitolo «Semiconduttori») */
+  mh: { color: '#d5b8ff', name: 'massa efficace delle lacune m_h*' },
+  /** costante dielettrica statica ε_s (capitolo «Semiconduttori») */
+  epsS: { color: '#45d0c8', name: 'costante dielettrica statica ε_s' },
+  /** energia di ionizzazione delle impurità ε_d, ε_a (capitolo «Semiconduttori») */
+  Ei: { color: '#43b581', name: 'energia di ionizzazione impurità ε_d, ε_a' }
 } as const
 
 export type QuantityId = keyof typeof QUANTITIES

@@ -27,6 +27,7 @@ import { SommerfeldSection } from './transport-sommerfeld/SommerfeldSection'
 import { BLOCH_SECTIONS } from './bloch'
 import { CRYSTALLOGRAPHY_SECTIONS } from './crystallography'
 import { RECIPROCAL_SECTIONS } from './reciprocal'
+import { SEMICONDUCTOR_SECTIONS } from './semiconductors'
 
 // Il tipo sta in ./types perché i registri dei capitoli lo importano senza passare di qui.
 export type { SectionEntry } from './types'
@@ -54,7 +55,8 @@ export const SECTIONS: readonly SectionEntry[] = [
   ...BLOCH_SECTIONS,
   // Capitoli 2 e 3 (incarico 18): ciascun autore tocca solo il registro del suo capitolo
   ...CRYSTALLOGRAPHY_SECTIONS,
-  ...RECIPROCAL_SECTIONS
+  ...RECIPROCAL_SECTIONS,
+  ...SEMICONDUCTOR_SECTIONS
 ]
 
 export const CHAPTERS: readonly NavChapter[] = [
@@ -103,6 +105,16 @@ export const CHAPTERS: readonly NavChapter[] = [
     title: s.chapters.bands,
     accentQuantity: 'E',
     sections: SECTIONS.filter((x) => x.chapterId === 'bands').map((x) => ({
+      id: x.id,
+      title: x.title,
+      available: x.component !== null
+    }))
+  },
+  {
+    id: 'semiconductors',
+    title: s.chapters.semiconductors,
+    accentQuantity: 'E',
+    sections: SECTIONS.filter((x) => x.chapterId === 'semiconductors').map((x) => ({
       id: x.id,
       title: x.title,
       available: x.component !== null
@@ -170,8 +182,10 @@ export const ALL_CHAPTERS: readonly ChapterEntry[] = [
   },
   {
     id: 'semiconductors',
-    title: s.upcoming[0],
-    status: 'upcoming'
+    title: s.chapters.semiconductors,
+    status: 'active',
+    sectionsCount: SECTIONS.filter((x) => x.chapterId === 'semiconductors').length,
+    defaultSectionId: 'semiconductor-intrinsic'
   },
   {
     id: 'phonons',

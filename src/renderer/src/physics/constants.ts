@@ -12,6 +12,9 @@ export const HBAR2_OVER_M0 = 2 * HBAR2_OVER_2M0
 /** Rydberg in eV (progetto.md «Notazione»). */
 export const RYDBERG_EV = 13.6057
 
+/** Raggio di Bohr a₀ in Å (CODATA 2018: 4πε₀ħ² / m₀e²). */
+export const BOHR_RADIUS_A = 0.529177210903
+
 /** Converte un'energia in Rydberg nella scala in eV. */
 export function rydbergToEv(energyRy: number): number {
   return energyRy * RYDBERG_EV

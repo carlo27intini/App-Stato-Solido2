@@ -18,11 +18,12 @@ export const shellStrings = {
       const ready = all.filter((x) => x.component !== null).length
       return `${ready}/${all.length}`
     }
-    return `Capitoli attivi: Cristallografia (${count('crystallography')}), Reticolo reciproco e diffrazione (${count('reciprocal-diffraction')}), Modelli di trasporto (${count('transport')}), Teorema di Bloch (${count('bloch')}), Teoria delle bande (${count('bands')}) e Fononi (${count('phonons')}).`
+    return `Capitoli attivi: Cristallografia (${count('crystallography')}), Reticolo reciproco e diffrazione (${count('reciprocal-diffraction')}), Modelli di trasporto (${count('transport')}), Teorema di Bloch (${count('bloch')}), Teoria delle bande (${count('bands')}), Semiconduttori (${count('semiconductors')}) e Fononi (${count('phonons')}).`
   },
   chapters: {
     bloch: 'Teorema di Bloch',
     bands: 'Teoria delle bande',
+    semiconductors: 'Semiconduttori',
     phonons: 'Fononi',
     transport: 'Modelli di trasporto',
     crystallography: 'Cristallografia',
@@ -60,7 +61,11 @@ export const shellStrings = {
     recipLattice: 'Il reticolo reciproco',
     recipEwald: 'Laue ed Ewald',
     recipBrillouin: 'Zone di Brillouin',
-    recipStructureFactor: 'Fattore di struttura e diffrattogramma di polvere'
+    recipStructureFactor: 'Fattore di struttura e diffrattogramma di polvere',
+    semiconductorIntrinsic: 'Bande, Fermi–Dirac e posizione di μ',
+    semiconductorDoping: 'Drogaggio e modello idrogenoide',
+    semiconductorRegimes: 'Regimi in temperatura e legge di massa',
+    semiconductorTransport: 'Trasporto, Hall e risonanza di ciclotrone'
   },
-  upcoming: ['Semiconduttori']
+  upcoming: []
 } as const
