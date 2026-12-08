@@ -53,12 +53,14 @@ export function RealSpace2DCanvas({
 }): JSX.Element {
   const canvasRef = useCanvasDraw((ctx, { w, h }) => {
     const emA = highlight === null || highlight === 'a' ? 1 : DIM
-    const cx = w * 0.46
-    const cy = h * 0.54
+    const pad = 14
 
     if (model.lattice === 'square') {
       const a = model.a
-      const scale = Math.min(w, h) / (4.4 * a)
+      const span = 4 * a
+      const scale = Math.max(1, Math.min((w - 2 * pad) / span, (h - 2 * pad) / span))
+      const cx = w * 0.5
+      const cy = h * 0.5
       const X = (x: number): number => cx + x * scale
       const Y = (y: number): number => cy - y * scale
 
@@ -90,15 +92,16 @@ export function RealSpace2DCanvas({
       drawArrow(ctx, X(0), Y(0), X(0), Y(a), quantityColor('a'), 2.1)
       ctx.font = sansFont(11.5)
       ctx.fillStyle = quantityColor('a')
-      drawMathText(ctx, 'a_1', X(a * 0.52), Y(-0.22 * a), { size: 12, color: quantityColor('a'), align: 'center' })
-      drawMathText(ctx, 'a_2', X(-0.26 * a), Y(a * 0.52), { size: 12, color: quantityColor('a'), align: 'center' })
+      drawMathText(ctx, 'a_1', X(a * 0.52), Y(-0.26 * a), { size: 12, color: quantityColor('a'), align: 'center' })
+      drawMathText(ctx, 'a_2', X(-0.28 * a), Y(a * 0.52), { size: 12, color: quantityColor('a'), align: 'center' })
       ctx.restore()
 
       // Atomi
+      const rAtom = Math.min(4.5, Math.max(3, a * scale * 0.12))
       for (let ix = -2; ix <= 2; ix++) {
         for (let iy = -2; iy <= 2; iy++) {
           ctx.beginPath()
-          ctx.arc(X(ix * a), Y(iy * a), 4.5, 0, Math.PI * 2)
+          ctx.arc(X(ix * a), Y(iy * a), rAtom, 0, Math.PI * 2)
           ctx.fillStyle = TOKENS.text
           ctx.fill()
           ctx.strokeStyle = TOKENS.bg
@@ -109,11 +112,35 @@ export function RealSpace2DCanvas({
       return false
     }
 
-    // Grafene
+    // Grafene: calcola il riquadro esatto di tutti gli atomi A/B e legami disegnati
     const { a, a1, a2, delta } = grapheneVectors(model.a)
-    const scale = Math.min(w, h) / (3.9 * a)
-    const X = (x: number): number => cx - a * 0.45 * scale + x * scale
-    const Y = (y: number): number => cy - y * scale
+    let minX = Infinity
+    let maxX = -Infinity
+    let minY = Infinity
+    let maxY = -Infinity
+    for (let i = -2; i <= 2; i++) {
+      for (let j = -2; j <= 2; j++) {
+        const ax = i * a1[0] + j * a2[0]
+        const ay = i * a1[1] + j * a2[1]
+        minX = Math.min(minX, ax)
+        maxX = Math.max(maxX, ax)
+        minY = Math.min(minY, ay)
+        maxY = Math.max(maxY, ay)
+        for (const d of delta) {
+          minX = Math.min(minX, ax + d[0])
+          maxX = Math.max(maxX, ax + d[0])
+          minY = Math.min(minY, ay + d[1])
+          maxY = Math.max(maxY, ay + d[1])
+        }
+      }
+    }
+    const spanX = Math.max(a, maxX - minX)
+    const spanY = Math.max(a, maxY - minY)
+    const scale = Math.max(1, Math.min((w - 2 * pad) / spanX, (h - 2 * pad) / spanY))
+    const midX = (minX + maxX) * 0.5
+    const midY = (minY + maxY) * 0.5
+    const X = (x: number): number => w * 0.5 + (x - midX) * scale
+    const Y = (y: number): number => h * 0.5 - (y - midY) * scale
 
     // Legami C–C
     ctx.strokeStyle = TOKENS.lineStrong
@@ -149,8 +176,8 @@ export function RealSpace2DCanvas({
     drawArrow(ctx, X(0), Y(0), X(a1[0]), Y(a1[1]), quantityColor('a'), 2)
     drawArrow(ctx, X(0), Y(0), X(a2[0]), Y(a2[1]), quantityColor('a'), 2)
     ctx.fillStyle = quantityColor('a')
-    drawMathText(ctx, 'a_1', X(a1[0] * 0.62), Y(a1[1] * 0.62 - 0.16 * a), { size: 12, color: quantityColor('a'), align: 'center' })
-    drawMathText(ctx, 'a_2', X(a2[0] * 0.62), Y(a2[1] * 0.62 + 0.2 * a), { size: 12, color: quantityColor('a'), align: 'center' })
+    drawMathText(ctx, 'a_1', X(a1[0] * 0.62), Y(a1[1] * 0.62 - 0.18 * a), { size: 12, color: quantityColor('a'), align: 'center' })
+    drawMathText(ctx, 'a_2', X(a2[0] * 0.62), Y(a2[1] * 0.62 + 0.22 * a), { size: 12, color: quantityColor('a'), align: 'center' })
     ctx.restore()
 
     // Vettori primi vicini δ₁, δ₂, δ₃ dall'atomo A in (0,0)
@@ -162,13 +189,14 @@ export function RealSpace2DCanvas({
       drawMathText(
         ctx,
         `δ_${k + 1}`,
-        X(d[0] * 1.32),
-        Y(d[1] * 1.32),
+        X(d[0] * 1.35),
+        Y(d[1] * 1.35),
         { size: 11.5, color: nnColor, align: 'center' }
       )
     }
 
-    // Atomi A e B
+    // Atomi A e B (anche i vicini sul bordo sinistro così nessun legame termina nel vuoto)
+    const rAtom = Math.min(4.2, Math.max(2.6, (a / Math.sqrt(3)) * scale * 0.24))
     for (let i = -2; i <= 2; i++) {
       for (let j = -2; j <= 2; j++) {
         const ax = i * a1[0] + j * a2[0]
@@ -177,19 +205,19 @@ export function RealSpace2DCanvas({
         const by = ay + delta[0][1]
 
         ctx.beginPath()
-        ctx.arc(X(ax), Y(ay), 4.4, 0, Math.PI * 2)
+        ctx.arc(X(ax), Y(ay), rAtom, 0, Math.PI * 2)
         ctx.fillStyle = quantityColor('a')
         ctx.fill()
         ctx.strokeStyle = TOKENS.bg
-        ctx.lineWidth = 1.2
+        ctx.lineWidth = 1.1
         ctx.stroke()
 
         ctx.beginPath()
-        ctx.arc(X(bx), Y(by), 4.4, 0, Math.PI * 2)
+        ctx.arc(X(bx), Y(by), rAtom, 0, Math.PI * 2)
         ctx.fillStyle = quantityColor('EF')
         ctx.fill()
         ctx.strokeStyle = TOKENS.bg
-        ctx.lineWidth = 1.2
+        ctx.lineWidth = 1.1
         ctx.stroke()
       }
     }

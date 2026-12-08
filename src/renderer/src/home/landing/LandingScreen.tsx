@@ -33,9 +33,11 @@ export function LandingScreen({
   const excursusRef = useRef<HTMLElement | null>(null)
   const creditsRef = useRef<HTMLElement | null>(null)
   const beatRefs = useRef<Array<HTMLElement | null>>([])
+  const scrollAnimRef = useRef<number>(0)
 
   const [activeIndex, setActiveIndex] = useState(0)
   const [chapterProgress, setChapterProgress] = useState(0.35)
+  const [pageProgress, setPageProgress] = useState(0)
   const [scrolledPastHero, setScrolledPastHero] = useState(false)
 
   // Mappa reale delle sezioni dal registro per ciascun capitolo
@@ -72,8 +74,10 @@ export function LandingScreen({
     const scroller = scrollerRef.current
     if (!scroller) return
     const scRect = scroller.getBoundingClientRect()
-    const focusY = scRect.top + scRect.height * 0.44
+    const focusY = scRect.top + scRect.height * 0.46
+    const maxScroll = Math.max(1, scroller.scrollHeight - scroller.clientHeight)
 
+    setPageProgress(Math.max(0, Math.min(1, scroller.scrollTop / maxScroll)))
     setScrolledPastHero(scroller.scrollTop > scRect.height * 0.55)
 
     let bestIdx = 0
@@ -103,6 +107,13 @@ export function LandingScreen({
     setChapterProgress(localP)
   }, [])
 
+  const cancelScrollAnim = useCallback(() => {
+    if (scrollAnimRef.current) {
+      cancelAnimationFrame(scrollAnimRef.current)
+      scrollAnimRef.current = 0
+    }
+  }, [])
+
   useEffect(() => {
     const scroller = scrollerRef.current
     if (!scroller) return
@@ -115,23 +126,68 @@ export function LandingScreen({
       })
     }
     scroller.addEventListener('scroll', onScroll, { passive: true })
+    scroller.addEventListener('wheel', cancelScrollAnim, { passive: true })
+    scroller.addEventListener('pointerdown', cancelScrollAnim, { passive: true })
+    scroller.addEventListener('touchstart', cancelScrollAnim, { passive: true })
     window.addEventListener('resize', onScroll, { passive: true })
     syncFromScroll()
     return () => {
       scroller.removeEventListener('scroll', onScroll)
+      scroller.removeEventListener('wheel', cancelScrollAnim)
+      scroller.removeEventListener('pointerdown', cancelScrollAnim)
+      scroller.removeEventListener('touchstart', cancelScrollAnim)
       window.removeEventListener('resize', onScroll)
       if (raf) cancelAnimationFrame(raf)
+      cancelScrollAnim()
     }
-  }, [syncFromScroll])
+  }, [syncFromScroll, cancelScrollAnim])
+
+  const smoothScrollToTop = useCallback(
+    (targetTop: number, durationMs = 760): void => {
+      const scroller = scrollerRef.current
+      if (!scroller) return
+      const clamped = Math.max(0, Math.min(scroller.scrollHeight - scroller.clientHeight, targetTop))
+      cancelScrollAnim()
+      if (reducedMotion || durationMs <= 0) {
+        scroller.scrollTop = clamped
+        return
+      }
+      const startTop = scroller.scrollTop
+      const delta = clamped - startTop
+      if (Math.abs(delta) < 1) return
+      const t0 = performance.now()
+      const easeInOutCubic = (x: number): number =>
+        x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
+      const tick = (now: number): void => {
+        const u = Math.min(1, (now - t0) / durationMs)
+        scroller.scrollTop = startTop + delta * easeInOutCubic(u)
+        if (u < 1) {
+          scrollAnimRef.current = requestAnimationFrame(tick)
+        } else {
+          scrollAnimRef.current = 0
+        }
+      }
+      scrollAnimRef.current = requestAnimationFrame(tick)
+    },
+    [reducedMotion, cancelScrollAnim]
+  )
 
   const scrollToElement = (el: HTMLElement | null, block: ScrollLogicalPosition = 'start'): void => {
-    if (!el) return
-    el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block })
+    const scroller = scrollerRef.current
+    if (!el || !scroller) return
+    const scRect = scroller.getBoundingClientRect()
+    const elRect = el.getBoundingClientRect()
+    let target = scroller.scrollTop + (elRect.top - scRect.top)
+    if (block === 'center') {
+      target -= (scRect.height - elRect.height) * 0.5
+    } else {
+      target -= 56
+    }
+    smoothScrollToTop(target, 780)
   }
 
   const jumpToBeat = (index: number): void => {
     setActiveIndex(index)
-    setChapterProgress(0.45)
     scrollToElement(beatRefs.current[index], 'center')
   }
 
@@ -145,7 +201,7 @@ export function LandingScreen({
           <button
             type="button"
             className="landing-brand"
-            onClick={() => scrollerRef.current?.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })}
+            onClick={() => smoothScrollToTop(0, 760)}
           >
             <span className="landing-brand-dots" aria-hidden="true">
               <span className="dot-a" />
@@ -190,6 +246,9 @@ export function LandingScreen({
               />
             </svg>
           </button>
+        </div>
+        <div className="landing-nav-progress" aria-hidden="true">
+          <div className="landing-nav-progress-fill" style={{ transform: `scaleX(${pageProgress})` }} />
         </div>
       </header>
 
@@ -319,6 +378,13 @@ export function LandingScreen({
                     </div>
                   </div>
 
+                  <div className="landing-stage-progress" aria-hidden="true">
+                    <div
+                      className="landing-stage-progress-fill"
+                      style={{ transform: `scaleX(${chapterProgress})` }}
+                    />
+                  </div>
+
                   <div className="landing-stage-canvas-wrap">
                     <LandingPhysicsStage
                       chapterId={activeBeat.id}
@@ -347,66 +413,70 @@ export function LandingScreen({
                   const firstId = meta?.firstId ?? null
                   const isActive = idx === activeIndex
                   return (
-                    <article
+                    <div
                       key={beat.id}
                       ref={(el) => {
                         beatRefs.current[idx] = el
                       }}
-                      className={`landing-beat ${isActive ? 'is-active' : ''} ${beat.upcoming ? 'is-upcoming' : ''}`}
-                      data-q={beat.accentQuantity}
+                      className="landing-beat-slot"
                     >
-                      <div className="landing-beat-meta">
-                        <span className="landing-beat-index num">
-                          <span className="landing-beat-tick" aria-hidden="true" />
-                          {beat.indexLabel}
-                        </span>
-                        {beat.upcoming ? (
-                          <span className="landing-beat-badge is-upcoming">{landingStrings.upcomingBadge}</span>
-                        ) : (
-                          <span className="landing-beat-badge">
-                            {homeStrings.sectionsCountFor(sectionTitles.length)}
+                      <article
+                        className={`landing-beat ${isActive ? 'is-active' : ''} ${beat.upcoming ? 'is-upcoming' : ''}`}
+                        data-q={beat.accentQuantity}
+                      >
+                        <div className="landing-beat-meta">
+                          <span className="landing-beat-index num">
+                            <span className="landing-beat-tick" aria-hidden="true" />
+                            {beat.indexLabel}
                           </span>
-                        )}
-                      </div>
-
-                      <h3 className="landing-beat-title">{beat.title}</h3>
-                      <p className="landing-beat-tagline">{beat.tagline}</p>
-                      <p className="landing-beat-desc">{beat.description}</p>
-
-                      {sectionTitles.length > 0 && (
-                        <ul className="landing-beat-topics" aria-label={`Argomenti di ${beat.title}`}>
-                          {sectionTitles.map((t) => (
-                            <li key={t}>{t}</li>
-                          ))}
-                        </ul>
-                      )}
-
-                      <div className="landing-beat-foot">
-                        <div className="landing-beat-formula" aria-hidden="true">
-                          <Tex tex={beat.formulaTex} />
+                          {beat.upcoming ? (
+                            <span className="landing-beat-badge is-upcoming">{landingStrings.upcomingBadge}</span>
+                          ) : (
+                            <span className="landing-beat-badge">
+                              {homeStrings.sectionsCountFor(sectionTitles.length)}
+                            </span>
+                          )}
                         </div>
-                        {firstId ? (
-                          <button
-                            type="button"
-                            className="landing-beat-action"
-                            onClick={() => onSelectSection(firstId)}
-                          >
-                            <span>{landingStrings.openChapterCta}</span>
-                            <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                              <path
-                                d="M2.5 7H11.5M11.5 7L7.75 3.25M11.5 7L7.75 10.75"
-                                stroke="currentColor"
-                                strokeWidth="1.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
-                          </button>
-                        ) : (
-                          <span className="landing-beat-pending">{homeStrings.upcomingFooterNote}</span>
+
+                        <h3 className="landing-beat-title">{beat.title}</h3>
+                        <p className="landing-beat-tagline">{beat.tagline}</p>
+                        <p className="landing-beat-desc">{beat.description}</p>
+
+                        {sectionTitles.length > 0 && (
+                          <ul className="landing-beat-topics" aria-label={`Argomenti di ${beat.title}`}>
+                            {sectionTitles.map((t) => (
+                              <li key={t}>{t}</li>
+                            ))}
+                          </ul>
                         )}
-                      </div>
-                    </article>
+
+                        <div className="landing-beat-foot">
+                          <div className="landing-beat-formula" aria-hidden="true">
+                            <Tex tex={beat.formulaTex} />
+                          </div>
+                          {firstId ? (
+                            <button
+                              type="button"
+                              className="landing-beat-action"
+                              onClick={() => onSelectSection(firstId)}
+                            >
+                              <span>{landingStrings.openChapterCta}</span>
+                              <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                                <path
+                                  d="M2.5 7H11.5M11.5 7L7.75 3.25M11.5 7L7.75 10.75"
+                                  stroke="currentColor"
+                                  strokeWidth="1.5"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                            </button>
+                          ) : (
+                            <span className="landing-beat-pending">{homeStrings.upcomingFooterNote}</span>
+                          )}
+                        </div>
+                      </article>
+                    </div>
                   )
                 })}
               </div>

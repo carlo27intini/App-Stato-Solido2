@@ -1,5 +1,9 @@
 /* Stili della sezione «Legami forti in 2D» */
 
+.scene:has(.tb2d-scene) {
+  grid-template-rows: minmax(0, 1fr);
+}
+
 .tb2d-scene {
   display: flex;
   flex-direction: column;
@@ -18,7 +22,7 @@
   grid-template-columns: 1.45fr 1fr;
   gap: 8px;
   flex: none;
-  height: clamp(160px, 24vh, 220px);
+  height: clamp(220px, 28.5vh, 246px);
   min-height: 150px;
 }
 
@@ -27,10 +31,70 @@
   min-height: 150px;
 }
 
+.tb2d-view-col {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tb2d-canvas-box {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+.tb2d-canvas-box > .tb2d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 .tb2d-canvas {
   width: 100%;
   height: 100%;
   display: block;
+}
+
+@media (max-width: 960px), (max-height: 740px) {
+  .stage:has(.tb2d-scene) {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .stage:has(.tb2d-scene) > * {
+    flex: 0 0 auto;
+  }
+  .scene:has(.tb2d-scene) {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+  .tb2d-scene {
+    height: auto;
+  }
+  .tb2d-surface-panel {
+    flex: 0 0 auto;
+    height: 365px;
+    min-height: 365px;
+  }
+  .tb2d-bottom-row {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    flex: 0 0 auto;
+  }
+  .tb2d-bands-panel,
+  .tb2d-real-panel {
+    flex: 0 0 auto;
+    height: 205px;
+    min-height: 205px;
+  }
 }
 
 /* Vista 3D Surface3D */
@@ -153,16 +217,4 @@
   color: var(--text);
 }
 
-@media (max-width: 960px) {
-  .tb2d-surface-panel {
-    min-height: 280px;
-  }
-  .tb2d-bottom-row {
-    grid-template-columns: 1fr;
-    height: auto;
-  }
-  .tb2d-bands-panel,
-  .tb2d-real-panel {
-    height: 180px;
-  }
-}
+

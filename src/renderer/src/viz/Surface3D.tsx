@@ -25,6 +25,7 @@ export interface SurfaceMeshSpec {
   readonly wireframe?: boolean
   readonly contourLevels?: readonly number[]
   readonly contourColor?: string
+  readonly contourOpacity?: number
   readonly pickable?: boolean
   readonly bandIndex?: number
 }
@@ -46,11 +47,17 @@ export interface Surface3DProps {
   readonly symmetryPoints: readonly SurfaceSymmetryPoint[]
   readonly pathOnSurface: readonly SurfacePathPoint[]
   readonly selectedState: SurfacePathPoint | null
-  readonly fermiPlane?: { readonly energy: number; readonly color: string } | null
+  readonly fermiPlane?: {
+    readonly energy: number
+    readonly color: string
+    readonly points?: readonly SurfacePathPoint[]
+  } | null
   /** Intervallo di energia per normalizzare l'altezza 3D. */
   readonly eRange: readonly [number, number]
   /** Raggio tipico della zona di Brillouin (Å⁻¹) per calibrare camera e scala. */
   readonly bzRadius: number
+  /** Angoli iniziali personalizzati della camera (theta, phi in radianti). */
+  readonly defaultViewAngle?: { readonly theta: number; readonly phi: number }
   /** Comando camera: cambia seq per far scattare Vista iniziale o Vai a K. */
   readonly cameraAction?: {
     readonly seq: number
@@ -80,17 +87,160 @@ interface CameraState {
   targetZ: number
 }
 
+interface Bounds3D {
+  readonly minX: number
+  readonly maxX: number
+  readonly minY: number
+  readonly maxY: number
+  readonly minZ: number
+  readonly maxZ: number
+}
+
 const DEFAULT_THETA = 0.72
 const DEFAULT_PHI = 0.96
+const CAMERA_FOV_DEG = 38
 
-function defaultCamera(bzRadius: number): CameraState {
+function computeSceneBounds(
+  surfaces: readonly SurfaceMeshSpec[],
+  bzOutline: readonly Vec2[],
+  symmetryPoints: readonly SurfaceSymmetryPoint[],
+  bzY: number,
+  bzRadius: number,
+  eScale: number
+): Bounds3D {
+  let minX = Infinity
+  let maxX = -Infinity
+  let minY = bzY - bzRadius * 0.17
+  let maxY = -Infinity
+  let minZ = Infinity
+  let maxZ = -Infinity
+
+  for (const spec of surfaces) {
+    const pos = spec.positions
+    for (let i = 0; i < pos.length; i += 3) {
+      const x = pos[i]
+      const y = pos[i + 2] * eScale
+      const z = -pos[i + 1]
+      if (x < minX) minX = x
+      if (x > maxX) maxX = x
+      if (y < minY) minY = y
+      if (y > maxY) maxY = y
+      if (z < minZ) minZ = z
+      if (z > maxZ) maxZ = z
+    }
+  }
+
+  for (const [kx, ky] of bzOutline) {
+    const z = -ky
+    if (kx < minX) minX = kx
+    if (kx > maxX) maxX = kx
+    if (z < minZ) minZ = z
+    if (z > maxZ) maxZ = z
+  }
+
+  const labelPadXZ = bzRadius * 0.14
+  const labelPadY = bzRadius * 0.07
+  for (const sp of symmetryPoints) {
+    const lx = sp.k[0] * 1.12
+    const ly = bzY - bzRadius * 0.09
+    const lz = -sp.k[1] * 1.12
+    minX = Math.min(minX, lx - labelPadXZ)
+    maxX = Math.max(maxX, lx + labelPadXZ)
+    minY = Math.min(minY, ly - labelPadY)
+    maxY = Math.max(maxY, ly + labelPadY)
+    minZ = Math.min(minZ, lz - labelPadXZ)
+    maxZ = Math.max(maxZ, lz + labelPadXZ)
+  }
+
+  if (!Number.isFinite(minX)) {
+    return {
+      minX: -bzRadius,
+      maxX: bzRadius,
+      minY: -bzRadius * 0.5,
+      maxY: bzRadius * 0.5,
+      minZ: -bzRadius,
+      maxZ: bzRadius
+    }
+  }
+  return { minX, maxX, minY, maxY: Math.max(maxY, bzY + 0.1), minZ, maxZ }
+}
+
+function fitCameraToBounds(
+  bounds: Bounds3D,
+  theta: number,
+  phi: number,
+  fovDeg: number,
+  aspect: number
+): CameraState {
+  const centerX = (bounds.minX + bounds.maxX) * 0.5
+  const centerY = (bounds.minY + bounds.maxY) * 0.5
+  const centerZ = (bounds.minZ + bounds.maxZ) * 0.5
+
+  const sinPhi = Math.sin(phi)
+  const cosPhi = Math.cos(phi)
+  const cosTheta = Math.cos(theta)
+  const sinTheta = Math.sin(theta)
+
+  const dirX = sinPhi * cosTheta
+  const dirY = cosPhi
+  const dirZ = sinPhi * sinTheta
+
+  const rightX = sinTheta
+  const rightZ = -cosTheta
+
+  const upX = -cosPhi * cosTheta
+  const upY = sinPhi
+  const upZ = -cosPhi * sinTheta
+
+  const tanV = Math.tan((fovDeg * Math.PI) / 360)
+  const tanH = tanV * Math.max(0.25, aspect)
+  const margin = 0.87
+
+  let radius = 0.5
+  const xs = [bounds.minX, bounds.maxX]
+  const ys = [bounds.minY, bounds.maxY]
+  const zs = [bounds.minZ, bounds.maxZ]
+  for (const cx of xs) {
+    for (const cy of ys) {
+      for (const cz of zs) {
+        const dx = cx - centerX
+        const dy = cy - centerY
+        const dz = cz - centerZ
+        const xCam = Math.abs(dx * rightX + dz * rightZ)
+        const yCam = Math.abs(dx * upX + dy * upY + dz * upZ)
+        const zCam = dx * dirX + dy * dirY + dz * dirZ
+        const reqV = zCam + yCam / (margin * tanV)
+        const reqH = zCam + xCam / (margin * tanH)
+        if (reqV > radius) radius = reqV
+        if (reqH > radius) radius = reqH
+      }
+    }
+  }
+
   return {
-    theta: DEFAULT_THETA,
-    phi: DEFAULT_PHI,
-    radius: bzRadius * 3.15,
-    targetX: 0,
-    targetY: 0,
-    targetZ: 0
+    theta,
+    phi,
+    radius,
+    targetX: centerX,
+    targetY: centerY,
+    targetZ: centerZ
+  }
+}
+
+function computeFocusCamera(
+  target: SurfacePathPoint,
+  bzRadius: number,
+  eScale: number,
+  aspect: number
+): CameraState {
+  const radius = Math.max(bzRadius * 0.42, (bzRadius * 0.48) / Math.max(0.75, aspect))
+  return {
+    theta: -0.38,
+    phi: 1.34,
+    radius,
+    targetX: target.kx,
+    targetY: target.E * eScale,
+    targetZ: -target.ky
   }
 }
 
@@ -187,6 +337,7 @@ export function Surface3D(props: Surface3DProps): JSX.Element {
     fermiPlane,
     eRange,
     bzRadius,
+    defaultViewAngle,
     cameraAction,
     onPickPoint,
     labels,
@@ -204,16 +355,27 @@ export function Surface3D(props: Surface3DProps): JSX.Element {
   const cameraRef = useRef<import('three').PerspectiveCamera | null>(null)
   const contentGroupRef = useRef<import('three').Group | null>(null)
   const pickMeshesRef = useRef<Array<{ mesh: import('three').Mesh; bandIndex: number }>>([])
+  const screenMarkersRef = useRef<Array<{ mesh: import('three').Mesh; pxRadius: number }>>([])
 
-  const camStateRef = useRef<CameraState>(defaultCamera(bzRadius))
+  const eSpan = Math.max(0.5, Math.max(Math.abs(eRange[0]), Math.abs(eRange[1])))
+  const eScale = (bzRadius * 0.72) / eSpan
+  const bzY = eRange[0] * eScale - bzRadius * 0.14
+  const viewTheta = defaultViewAngle?.theta ?? DEFAULT_THETA
+  const viewPhi = defaultViewAngle?.phi ?? DEFAULT_PHI
+  const sceneBounds = computeSceneBounds(surfaces, bzOutline, symmetryPoints, bzY, bzRadius, eScale)
+
+  const boundsRef = useRef<Bounds3D>(sceneBounds)
+  boundsRef.current = sceneBounds
+  const viewAngleRef = useRef<{ theta: number; phi: number }>({ theta: viewTheta, phi: viewPhi })
+  viewAngleRef.current = { theta: viewTheta, phi: viewPhi }
+  const isDefaultViewRef = useRef<boolean>(true)
+
+  const camStateRef = useRef<CameraState>(fitCameraToBounds(sceneBounds, viewTheta, viewPhi, CAMERA_FOV_DEG, 1.5))
   const camTargetRef = useRef<CameraState | null>(null)
   const rafRef = useRef<number | null>(null)
   const lastSeqRef = useRef<number>(-1)
   const onPickRef = useRef(onPickPoint)
   onPickRef.current = onPickPoint
-
-  const eSpan = Math.max(0.5, Math.max(Math.abs(eRange[0]), Math.abs(eRange[1])))
-  const eScale = (bzRadius * 0.72) / eSpan
 
   const renderNow = useCallback(() => {
     const renderer = rendererRef.current
@@ -228,6 +390,15 @@ export function Surface3D(props: Surface3DProps): JSX.Element {
       c.targetZ + c.radius * sinPhi * Math.sin(c.theta)
     )
     camera.lookAt(c.targetX, c.targetY, c.targetZ)
+
+    const hPx = Math.max(100, hostRef.current?.clientHeight ?? 400)
+    const tanHalfFov = Math.tan((camera.fov * Math.PI) / 360)
+    for (const marker of screenMarkersRef.current) {
+      const dist = Math.max(1e-3, camera.position.distanceTo(marker.mesh.position))
+      const worldPerPx = (2 * dist * tanHalfFov) / hPx
+      marker.mesh.scale.setScalar(Math.max(1e-4, marker.pxRadius * worldPerPx))
+    }
+
     renderer.render(scene, camera)
   }, [])
 
@@ -302,7 +473,8 @@ export function Surface3D(props: Surface3DProps): JSX.Element {
         host.appendChild(renderer.domElement)
 
         const scene = new THREE.Scene()
-        const camera = new THREE.PerspectiveCamera(38, w / h, 0.05, 100)
+        const aspect = w / h
+        const camera = new THREE.PerspectiveCamera(CAMERA_FOV_DEG, aspect, 0.02, 120)
         const group = new THREE.Group()
         scene.add(group)
 
@@ -311,15 +483,33 @@ export function Surface3D(props: Surface3DProps): JSX.Element {
         sceneRef.current = scene
         cameraRef.current = camera
         contentGroupRef.current = group
-        camStateRef.current = defaultCamera(bzRadius)
+        camStateRef.current = fitCameraToBounds(
+          boundsRef.current,
+          viewAngleRef.current.theta,
+          viewAngleRef.current.phi,
+          CAMERA_FOV_DEG,
+          aspect
+        )
 
         resizeObs = new ResizeObserver(() => {
           if (!rendererRef.current || !cameraRef.current || !hostRef.current) return
           const nw = Math.max(10, hostRef.current.clientWidth)
           const nh = Math.max(10, hostRef.current.clientHeight)
+          const nextAspect = nw / nh
           rendererRef.current.setSize(nw, nh, false)
-          cameraRef.current.aspect = nw / nh
+          cameraRef.current.aspect = nextAspect
           cameraRef.current.updateProjectionMatrix()
+          if (isDefaultViewRef.current) {
+            const fitted = fitCameraToBounds(
+              boundsRef.current,
+              viewAngleRef.current.theta,
+              viewAngleRef.current.phi,
+              CAMERA_FOV_DEG,
+              nextAspect
+            )
+            camStateRef.current = fitted
+            if (camTargetRef.current) camTargetRef.current = fitted
+          }
           scheduleFrame()
         })
         resizeObs.observe(host)
@@ -361,6 +551,7 @@ export function Surface3D(props: Surface3DProps): JSX.Element {
 
     disposeGroup(group)
     pickMeshesRef.current = []
+    screenMarkersRef.current = []
 
     // 1. Superfici 3D + linee di livello nette
     for (const spec of surfaces) {
@@ -402,7 +593,7 @@ export function Surface3D(props: Surface3DProps): JSX.Element {
           const cMat = new THREE.LineBasicMaterial({
             color: spec.contourColor ?? TOKENS.bg,
             transparent: true,
-            opacity: 0.72
+            opacity: spec.contourOpacity ?? (spec.contourColor ? 0.92 : 0.72)
           })
           group.add(new THREE.LineSegments(cGeom, cMat))
         }
@@ -410,7 +601,6 @@ export function Surface3D(props: Surface3DProps): JSX.Element {
     }
 
     // 2. Piano della prima zona di Brillouin + etichette
-    const bzY = eRange[0] * eScale - bzRadius * 0.14
     if (bzOutline.length >= 3) {
       const pts = bzOutline.map(([kx, ky]) => new THREE.Vector3(kx, bzY, -ky))
       pts.push(new THREE.Vector3(bzOutline[0][0], bzY, -bzOutline[0][1]))
@@ -420,7 +610,7 @@ export function Surface3D(props: Surface3DProps): JSX.Element {
     }
 
     for (const sp of symmetryPoints) {
-      const dotGeom = new THREE.SphereGeometry(bzRadius * 0.024, 12, 8)
+      const dotGeom = new THREE.SphereGeometry(bzRadius * 0.022, 12, 8)
       const dotMat = new THREE.MeshBasicMaterial({ color: quantityColor('a') })
       const dot = new THREE.Mesh(dotGeom, dotMat)
       dot.position.set(sp.k[0], bzY, -sp.k[1])
@@ -442,45 +632,85 @@ export function Surface3D(props: Surface3DProps): JSX.Element {
       group.add(new THREE.Line(pathGeom, pathMat))
     }
 
-    // 4. Piano E_F semitrasparente e linea di Fermi
+    // 4. Piano E_F limitato alla prima zona di Brillouin + linea di Fermi + eventuali punti K/K′
     if (fermiPlane) {
       const fy = fermiPlane.energy * eScale
-      const planeSize = bzRadius * 2.25
-      const pGeom = new THREE.PlaneGeometry(planeSize, planeSize)
-      pGeom.rotateX(-Math.PI / 2)
-      const pMat = new THREE.MeshBasicMaterial({
-        color: fermiPlane.color,
-        transparent: true,
-        opacity: 0.18,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      })
-      const pMesh = new THREE.Mesh(pGeom, pMat)
-      pMesh.position.y = fy
-      group.add(pMesh)
+      if (bzOutline.length >= 3) {
+        let cx = 0
+        let cz = 0
+        for (const [kx, ky] of bzOutline) {
+          cx += kx
+          cz += -ky
+        }
+        cx /= bzOutline.length
+        cz /= bzOutline.length
+        const triPos = new Float32Array(bzOutline.length * 9)
+        for (let i = 0; i < bzOutline.length; i++) {
+          const [kx0, ky0] = bzOutline[i]
+          const [kx1, ky1] = bzOutline[(i + 1) % bzOutline.length]
+          const base = i * 9
+          triPos[base] = cx
+          triPos[base + 1] = fy
+          triPos[base + 2] = cz
+          triPos[base + 3] = kx0
+          triPos[base + 4] = fy
+          triPos[base + 5] = -ky0
+          triPos[base + 6] = kx1
+          triPos[base + 7] = fy
+          triPos[base + 8] = -ky1
+        }
+        const pGeom = new THREE.BufferGeometry()
+        pGeom.setAttribute('position', new THREE.BufferAttribute(triPos, 3))
+        const pMat = new THREE.MeshBasicMaterial({
+          color: fermiPlane.color,
+          transparent: true,
+          opacity: 0.11,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        })
+        const pMesh = new THREE.Mesh(pGeom, pMat)
+        pMesh.renderOrder = 1
+        group.add(pMesh)
+      }
 
       for (const spec of surfaces) {
         if (!spec.pickable) continue
-        const fermiSegs = extractContours(spec.positions, spec.indices, [fermiPlane.energy], eScale, 0.015)
+        const fermiSegs = extractContours(spec.positions, spec.indices, [fermiPlane.energy], eScale, 0.018)
         if (fermiSegs.length > 0) {
           const fGeom = new THREE.BufferGeometry()
           fGeom.setAttribute('position', new THREE.BufferAttribute(fermiSegs, 3))
           const fMat = new THREE.LineBasicMaterial({ color: fermiPlane.color })
-          group.add(new THREE.LineSegments(fGeom, fMat))
+          const fLines = new THREE.LineSegments(fGeom, fMat)
+          fLines.renderOrder = 3
+          group.add(fLines)
+        }
+      }
+
+      if (fermiPlane.points && fermiPlane.points.length > 0) {
+        for (const pt of fermiPlane.points) {
+          const fDotGeom = new THREE.SphereGeometry(1, 14, 10)
+          const fDotMat = new THREE.MeshBasicMaterial({ color: fermiPlane.color })
+          const fDot = new THREE.Mesh(fDotGeom, fDotMat)
+          fDot.position.set(pt.kx, pt.E * eScale + 0.008 * bzRadius, -pt.ky)
+          fDot.renderOrder = 4
+          group.add(fDot)
+          screenMarkersRef.current.push({ mesh: fDot, pxRadius: 4.8 })
         }
       }
     }
 
-    // 5. Stato selezionato sulla superficie + proiezione sulla zona
+    // 5. Stato selezionato sulla superficie (dimensione fissa sullo schermo) + proiezione sulla zona
     if (selectedState) {
       const sx = selectedState.kx
-      const sy = selectedState.E * eScale + 0.015
+      const sy = selectedState.E * eScale + 0.008 * bzRadius
       const sz = -selectedState.ky
-      const sGeom = new THREE.SphereGeometry(bzRadius * 0.042, 16, 12)
+      const sGeom = new THREE.SphereGeometry(1, 16, 12)
       const sMat = new THREE.MeshBasicMaterial({ color: quantityColor('k') })
       const sMesh = new THREE.Mesh(sGeom, sMat)
       sMesh.position.set(sx, sy, sz)
+      sMesh.renderOrder = 5
       group.add(sMesh)
+      screenMarkersRef.current.push({ mesh: sMesh, pxRadius: 5.5 })
 
       const dropGeom = new THREE.BufferGeometry().setFromPoints([
         new THREE.Vector3(sx, sy, sz),
@@ -498,24 +728,36 @@ export function Surface3D(props: Surface3DProps): JSX.Element {
       group.add(dropLine)
     }
 
+    if (isDefaultViewRef.current && camTargetRef.current === null && cameraRef.current) {
+      camStateRef.current = fitCameraToBounds(
+        boundsRef.current,
+        viewAngleRef.current.theta,
+        viewAngleRef.current.phi,
+        CAMERA_FOV_DEG,
+        cameraRef.current.aspect
+      )
+    }
+
     scheduleFrame()
-  }, [status, surfaces, bzOutline, symmetryPoints, pathOnSurface, selectedState, fermiPlane, eRange, bzRadius, eScale, scheduleFrame])
+  }, [status, surfaces, bzOutline, symmetryPoints, pathOnSurface, selectedState, fermiPlane, eRange, bzRadius, bzY, eScale, scheduleFrame])
 
   // Gestione comandi camera (Vista iniziale / Vai a K)
   useEffect(() => {
     if (!cameraAction || cameraAction.seq === lastSeqRef.current) return
     lastSeqRef.current = cameraAction.seq
+    const aspect = cameraRef.current?.aspect ?? 1.5
     if (cameraAction.mode === 'reset') {
-      camTargetRef.current = defaultCamera(bzRadius)
+      isDefaultViewRef.current = true
+      camTargetRef.current = fitCameraToBounds(
+        boundsRef.current,
+        viewAngleRef.current.theta,
+        viewAngleRef.current.phi,
+        CAMERA_FOV_DEG,
+        aspect
+      )
     } else if (cameraAction.mode === 'focus' && cameraAction.target) {
-      camTargetRef.current = {
-        theta: 0.55,
-        phi: 1.05,
-        radius: bzRadius * 1.45,
-        targetX: cameraAction.target.kx,
-        targetY: cameraAction.target.E * eScale,
-        targetZ: -cameraAction.target.ky
-      }
+      isDefaultViewRef.current = false
+      camTargetRef.current = computeFocusCamera(cameraAction.target, bzRadius, eScale, aspect)
     }
     scheduleFrame()
   }, [cameraAction, bzRadius, eScale, scheduleFrame])
@@ -537,6 +779,7 @@ export function Surface3D(props: Surface3DProps): JSX.Element {
       lastX = e.clientX
       lastY = e.clientY
       camTargetRef.current = null
+      isDefaultViewRef.current = false
       host.setPointerCapture(e.pointerId)
     }
 
@@ -577,9 +820,10 @@ export function Surface3D(props: Surface3DProps): JSX.Element {
     const onWheel = (e: WheelEvent): void => {
       e.preventDefault()
       camTargetRef.current = null
+      isDefaultViewRef.current = false
       const c = camStateRef.current
       const factor = e.deltaY > 0 ? 1.08 : 0.92
-      c.radius = Math.max(bzRadius * 0.85, Math.min(bzRadius * 7, c.radius * factor))
+      c.radius = Math.max(bzRadius * 0.25, Math.min(bzRadius * 8, c.radius * factor))
       scheduleFrame()
     }
 
@@ -604,12 +848,13 @@ export function Surface3D(props: Surface3DProps): JSX.Element {
     else if (e.key === 'ArrowRight') c.theta += 0.1
     else if (e.key === 'ArrowUp') c.phi = Math.max(0.18, c.phi - 0.1)
     else if (e.key === 'ArrowDown') c.phi = Math.min(Math.PI - 0.18, c.phi + 0.1)
-    else if (e.key === '+' || e.key === '=') c.radius = Math.max(bzRadius * 0.85, c.radius * 0.9)
-    else if (e.key === '-' || e.key === '_') c.radius = Math.min(bzRadius * 7, c.radius * 1.1)
+    else if (e.key === '+' || e.key === '=') c.radius = Math.max(bzRadius * 0.25, c.radius * 0.9)
+    else if (e.key === '-' || e.key === '_') c.radius = Math.min(bzRadius * 8, c.radius * 1.1)
     else handled = false
     if (handled) {
       e.preventDefault()
       camTargetRef.current = null
+      isDefaultViewRef.current = false
       scheduleFrame()
     }
   }

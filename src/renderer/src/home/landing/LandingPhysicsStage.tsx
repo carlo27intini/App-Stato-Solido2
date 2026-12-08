@@ -108,51 +108,107 @@ function getGapSweep(): CachedGapSweep {
   return cachedGapSweep
 }
 
+function easeOutCubic(x: number): number {
+  const inv = 1 - Math.max(0, Math.min(1, x))
+  return 1 - inv * inv * inv
+}
+
+function renderChapter(
+  ctx: CanvasRenderingContext2D,
+  chapterId: LandingChapterId,
+  size: CanvasSize,
+  p: number,
+  t: number,
+  reducedMotion: boolean
+): void {
+  switch (chapterId) {
+    case 'crystallography':
+      drawCrystalScene(ctx, size, p, t, reducedMotion)
+      break
+    case 'reciprocal-diffraction':
+      drawReciprocalScene(ctx, size, p, t, reducedMotion)
+      break
+    case 'transport':
+      drawTransportScene(ctx, size, p, t, reducedMotion)
+      break
+    case 'bloch':
+      drawBlochScene(ctx, size, p, t, reducedMotion)
+      break
+    case 'bands':
+      drawBandsScene(ctx, size, p, t, reducedMotion)
+      break
+    case 'semiconductors':
+      drawSemiconductorsScene(ctx, size, p)
+      break
+    case 'phonons':
+      drawPhononsScene(ctx, size, p, t, reducedMotion)
+      break
+  }
+}
+
 export function LandingPhysicsStage({
   chapterId,
   progress,
   reducedMotion
 }: LandingPhysicsStageProps): JSX.Element {
   const timeRef = useRef(0)
+  const smoothProgressRef = useRef(Math.max(0, Math.min(1, progress)))
+  const curChapterRef = useRef<LandingChapterId>(chapterId)
+  const prevChapterRef = useRef<LandingChapterId | null>(null)
+  const prevProgressRef = useRef(smoothProgressRef.current)
+  const fadeRef = useRef(1)
 
   const canvasRef = useCanvasDraw((ctx, size, dt) => {
     const { w, h } = size
     if (w <= 0 || h <= 0) return false
 
+    if (curChapterRef.current !== chapterId) {
+      if (reducedMotion) {
+        prevChapterRef.current = null
+        fadeRef.current = 1
+      } else {
+        prevChapterRef.current = curChapterRef.current
+        prevProgressRef.current = smoothProgressRef.current
+        fadeRef.current = 0
+      }
+      curChapterRef.current = chapterId
+      smoothProgressRef.current = Math.max(0, Math.min(1, progress))
+    }
+
     if (!reducedMotion) {
       timeRef.current += dt
     }
     const t = reducedMotion ? 0 : timeRef.current
-    const p = Math.max(0, Math.min(1, progress))
+    const targetP = Math.max(0, Math.min(1, progress))
+
+    if (reducedMotion) {
+      smoothProgressRef.current = targetP
+      fadeRef.current = 1
+    } else {
+      const follow = 1 - Math.exp(-9 * Math.min(0.05, dt))
+      smoothProgressRef.current += (targetP - smoothProgressRef.current) * follow
+      if (fadeRef.current < 1) {
+        fadeRef.current = Math.min(1, fadeRef.current + dt / 0.36)
+      }
+    }
 
     drawSubtleGrid(ctx, w, h)
 
-    switch (chapterId) {
-      case 'crystallography':
-        drawCrystalScene(ctx, size, p, t, reducedMotion)
-        break
-      case 'reciprocal-diffraction':
-        drawReciprocalScene(ctx, size, p, t, reducedMotion)
-        break
-      case 'transport':
-        drawTransportScene(ctx, size, p, t, reducedMotion)
-        break
-      case 'bloch':
-        drawBlochScene(ctx, size, p, t, reducedMotion)
-        break
-      case 'bands':
-        drawBandsScene(ctx, size, p, t, reducedMotion)
-        break
-      case 'semiconductors':
-        drawSemiconductorsScene(ctx, size, p)
-        break
-      case 'phonons':
-        drawPhononsScene(ctx, size, p, t, reducedMotion)
-        break
+    const alpha = easeOutCubic(fadeRef.current)
+    if (prevChapterRef.current && fadeRef.current < 1) {
+      ctx.save()
+      ctx.globalAlpha = 1 - alpha
+      renderChapter(ctx, prevChapterRef.current, size, prevProgressRef.current, t, reducedMotion)
+      ctx.restore()
     }
 
-    // Solo i capitoli con moto continuo chiedono il frame successivo
-    return !reducedMotion && chapterId !== 'semiconductors'
+    ctx.save()
+    ctx.globalAlpha = alpha
+    renderChapter(ctx, chapterId, size, smoothProgressRef.current, t, reducedMotion)
+    ctx.restore()
+
+    const settling = !reducedMotion && (fadeRef.current < 1 || Math.abs(targetP - smoothProgressRef.current) > 5e-4)
+    return !reducedMotion && (chapterId !== 'semiconductors' || settling)
   })
 
   return <canvas ref={canvasRef} className="landing-stage-canvas" aria-hidden="true" />
@@ -845,7 +901,7 @@ function drawSemiconductorsScene(ctx: CanvasRenderingContext2D, size: CanvasSize
   const curv = Math.min(42, h * 0.13)
 
   ctx.save()
-  ctx.globalAlpha = 0.78
+  ctx.globalAlpha *= 0.78
 
   // Riempimento banda di valenza
   ctx.fillStyle = withAlpha(QUANTITIES.E.color, 0.08)

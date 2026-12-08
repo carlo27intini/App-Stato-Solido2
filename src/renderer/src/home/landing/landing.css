@@ -164,6 +164,24 @@
   font-weight: 600;
 }
 
+.landing-nav-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.landing-nav-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--q-a);
+  transform-origin: left center;
+  will-change: transform;
+}
+
 /* ---------- Pulsanti del sistema ---------- */
 
 .landing-btn {
@@ -402,12 +420,12 @@
 /* ---------- 2. Excursus scorrevole (pinned-chapters) ---------- */
 
 .landing-excursus {
-  padding: 72px 0 88px;
+  padding: 108px 0 128px;
   border-bottom: 1px solid var(--line);
 }
 
 .landing-section-head {
-  margin-bottom: 44px;
+  margin-bottom: 64px;
   max-width: 680px;
 }
 
@@ -433,8 +451,8 @@
   grid-row: 1;
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  padding-bottom: 12vh;
+  gap: 36px;
+  padding-bottom: 18vh;
 }
 
 /* Colonna destra sticky (in ordine visuale 2 su desktop) */
@@ -527,6 +545,23 @@
   background: color-mix(in srgb, var(--q, var(--focus)) 12%, var(--panel));
 }
 
+.landing-stage-progress {
+  height: 2px;
+  width: 100%;
+  background: var(--line);
+  flex: none;
+  overflow: hidden;
+}
+
+.landing-stage-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--q, var(--focus));
+  transform-origin: left center;
+  transition: background-color 260ms ease;
+  will-change: transform;
+}
+
 .landing-stage-canvas-wrap {
   position: relative;
   flex: 1 1 0;
@@ -589,25 +624,33 @@
 
 /* ---------- Singoli capitoli narrativi a sinistra ---------- */
 
+.landing-beat-slot {
+  min-height: 84vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
 .landing-beat {
-  min-height: 54vh;
-  padding: 24px 24px 24px 26px;
+  padding: 28px 28px 26px 30px;
   background: var(--panel);
   border: 1px solid var(--line);
   border-left: 2px solid var(--line);
   border-radius: 8px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  opacity: 0.48;
+  opacity: 0.34;
+  transform: translateY(8px);
   transition:
-    opacity 220ms ease,
-    border-color 220ms ease,
-    background-color 220ms ease;
+    opacity 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 320ms ease,
+    background-color 320ms ease;
 }
 
 .landing-beat.is-active {
   opacity: 1;
+  transform: translateY(0);
   border-color: var(--line-strong);
   border-left-color: var(--q, var(--focus));
   background: color-mix(in srgb, var(--raised) 35%, var(--panel));
@@ -709,7 +752,7 @@
 }
 
 .landing-beat-foot {
-  margin-top: auto;
+  margin-top: 10px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
   display: flex;
@@ -769,7 +812,7 @@
 /* ---------- 3. Chiusura + Colophon Crediti ---------- */
 
 .landing-close {
-  padding: 72px 0 64px;
+  padding: 96px 0 84px;
 }
 
 .landing-close-panel {
@@ -941,7 +984,7 @@
   }
 
   .landing-excursus {
-    padding: 48px 0 56px;
+    padding: 64px 0 80px;
   }
 
   .landing-excursus-grid {
@@ -966,13 +1009,17 @@
   .landing-beats {
     grid-column: 1;
     grid-row: 2;
-    gap: 18px;
-    padding-bottom: 0;
+    gap: 24px;
+    padding-bottom: 40px;
+  }
+
+  .landing-beat-slot {
+    min-height: 52vh;
   }
 
   .landing-beat {
-    min-height: auto;
-    padding: 20px;
+    padding: 22px;
+    transform: none;
   }
 
   .landing-stage-caption {
@@ -1018,8 +1065,13 @@
   .landing-beat,
   .landing-beat-action,
   .landing-beat-action svg,
-  .landing-stage-card {
+  .landing-stage-card,
+  .landing-stage-progress-fill {
     transition: none !important;
+  }
+
+  .landing-beat {
+    transform: none !important;
   }
 
   .landing-btn:hover,
